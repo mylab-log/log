@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="ConsoleDemo/ConsoleDemo.csproj" Id="f38116f0-692e-42c8-8043-9fbd2ca6f736" />
   <Project Path="MyLab.Log/MyLab.Log.csproj" />
+  <Project Path="UnitTests/UnitTests.csproj" Id="bbc4affa-d9f4-4b9c-a6ac-19fea1d3c033" />
 </Solution>
