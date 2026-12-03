@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using MyLab.Log.Core;
 
 namespace MyLab.Log.ExceptionModel;
 
