@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
+using MyLab.Log.Core;
+using MyLab.Log.ExceptionModel;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
@@ -53,9 +55,21 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 
     void WriteEntry<TState>(StringBuilder sb, in LogEntry<TState> logEntry)
     {
-        var str = logEntry.Formatter(logEntry.State, null);
+        
+        if (logEntry.State is LogState mylabLogState)
+        {
+        }
+        else
+        {
+            var msg = logEntry.Formatter(logEntry.State, null);
+            mylabLogState = new LogState
+            (
+                msg,
+                Exception: logEntry.Exception != null ? ExceptionDto.Create(logEntry.Exception) : null
+            );
+        }
 
-        sb.Append(ToSingleString(str));
+        sb.Append(ToSingleString(mylabLogState.Message));
 
         if (logEntry.Exception != null && _options.SingleLine is not true)
         {

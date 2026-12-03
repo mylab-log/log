@@ -26,10 +26,11 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="ConsoleDemo"/> 
+		<InternalsVisibleTo Include="ConsoleDemo" /> 
 	</ItemGroup>
 
   <ItemGroup>
