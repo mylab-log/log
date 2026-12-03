@@ -24,6 +24,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="ConsoleDemo"/> 
+	</ItemGroup>
+
+  <ItemGroup>
     <None Update="log.png">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
