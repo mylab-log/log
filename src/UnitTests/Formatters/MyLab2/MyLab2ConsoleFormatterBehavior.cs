@@ -1,14 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MyLab.Log;
 using MyLab.Log.Core;
-using MyLab.Log.Formatters.MyLab2;
-using MyLab.Log.XUnit;
-using Xunit.Abstractions;
 
 namespace UnitTests.Formatters.MyLab2;
 
-public class MyLab2ConsoleFormatterBehavior(ITestOutputHelper output)
+public partial class MyLab2ConsoleFormatterBehavior
 {
     [Fact]
     public void ShouldCaptureStringMessageAsLogState()
@@ -61,17 +57,84 @@ public class MyLab2ConsoleFormatterBehavior(ITestOutputHelper output)
         Assert.Equal(exception.StackTrace, capturedException.StackTrace);
     }
 
-    ServiceProvider CreateServices(Action<LogState> handler)
+    [Fact]
+    public void ShouldTransferScopeFactsIntoLogState()
     {
-        var services = new ServiceCollection();
-        services.AddLogging(c => c
-            .AddMyLabConsole()
-            .AddXUnit(output));
-        services.Configure<MyLabFormatterOptions>(options =>
-        {
-            options.DebugLogStateHandler = handler;
-        });
+        // Arrange
+        const string message = "My message for You!";
+        const string userName = "user";
+        const string userValue = "ann";
+        const string cityName = "city";
+        const string cityValue = "rome";
 
-        return services.BuildServiceProvider();
+        var scopeFacts = new LogFacts();
+        scopeFacts.AddFact(userName, LogFactValue.CreateSimple(userValue));
+        scopeFacts.AddFact(cityName, LogFactValue.CreateSimple(cityValue));
+        LogState? captured = null;
+        var provider = CreateServices(state => captured = state);
+        var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
+        using var scope = logger.BeginScope(scopeFacts);
+
+        // Act
+        logger.LogInformation(message);
+
+        provider.Dispose();
+
+        var facts = captured?.Properties?.Facts;
+        var user = facts?[userName];
+        var city = facts?[cityName];
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
+        Assert.NotNull(facts);
+        Assert.Equal(2, facts.Count);
+        Assert.NotNull(user);
+        Assert.False(user.IsArray);
+        Assert.Equal(userValue, user.Value);
+        Assert.NotNull(city);
+        Assert.False(city.IsArray);
+        Assert.Equal(cityValue, city.Value);
+    }
+
+    [Fact]
+    public void ShouldTransferScopeFactsIntoLogStateWhenLoggerCategoryDiffers()
+    {
+        // Arrange
+        const string message = "My message for You!";
+        const string userName = "user";
+        const string userValue = "ann";
+        const string cityName = "city";
+        const string cityValue = "rome";
+
+        var scopeFacts = new LogFacts();
+        scopeFacts.AddFact(userName, LogFactValue.CreateSimple(userValue));
+        scopeFacts.AddFact(cityName, LogFactValue.CreateSimple(cityValue));
+        LogState? captured = null;
+        var provider = CreateServices(state => captured = state);
+        var scopeLogger = provider.GetRequiredService<ILogger<ScopeCategory>>();
+        var logLogger = provider.GetRequiredService<ILogger<LogCategory>>();
+        using var scope = scopeLogger.BeginScope(scopeFacts);
+
+        // Act
+        logLogger.LogInformation(message);
+
+        provider.Dispose();
+
+        var facts = captured?.Properties?.Facts;
+        var user = facts?[userName];
+        var city = facts?[cityName];
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
+        Assert.NotNull(facts);
+        Assert.Equal(2, facts.Count);
+        Assert.NotNull(user);
+        Assert.False(user.IsArray);
+        Assert.Equal(userValue, user.Value);
+        Assert.NotNull(city);
+        Assert.False(city.IsArray);
+        Assert.Equal(cityValue, city.Value);
     }
 }
