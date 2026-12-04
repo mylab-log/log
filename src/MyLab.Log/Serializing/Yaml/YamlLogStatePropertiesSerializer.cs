@@ -14,8 +14,9 @@ public static class YamlLogStatePropertiesSerializer
         .WithTypeConverter(new ByteReadonlyMemoryConverter())
         .WithTypeConverter(new ByteArrayConverter())
         .WithTypeConverter(new UriValueConverter())
+        .WithTypeConverter(new LogFactsConverter())
         .WithEventEmitter(nextEmitter => new NullStringsEventEmitter(nextEmitter))
-        .ConfigureDefaultValuesHandling(DefaultValuesHandling.OmitDefaults)
+        .ConfigureDefaultValuesHandling(DefaultValuesHandling.OmitNull)
         .WithNewLine("\r\n")
         .Build();
 

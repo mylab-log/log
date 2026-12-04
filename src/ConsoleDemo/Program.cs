@@ -38,6 +38,8 @@ void WriteLog(Action<ILoggingBuilder> configure)
     {
         var logdata = new ExceptionLogData(e);
         logdata.AddFact("exception-fact", "foo");
+        logdata.AddFact("item-id", 123);
+        logdata.AddFact("item-id", new { firstnode=1, Prefix = 10, front = 0});
 
         exception = e;
     }
@@ -48,11 +50,10 @@ void WriteLog(Action<ILoggingBuilder> configure)
             new LogStateProperties
                 (
                     Facts: new LogFacts(
-                        new Dictionary<string, object>
+                        new Dictionary<string, LogFactValue>
                         {
-                            
-                            ["item-id"] = 123,
-                            ["user-name"] = "foo-user"
+                            ["item-id"] = LogFactValue.CreateSimple(123),
+                            ["user-name"] = LogFactValue.CreateSimple("foo-user")
                         }),
                     exception
                 )

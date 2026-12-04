@@ -43,7 +43,7 @@ class LogStateStringWriter
     static bool TryShortFacts(LogFacts facts, out string? shortenFacts)
     {
         var factValues = facts
-            .Select(f => f.Value)
+            .Select(f => f.Value.Value)
             .ToArray();
 
         shortenFacts = null;

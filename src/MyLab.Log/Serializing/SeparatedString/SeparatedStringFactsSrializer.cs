@@ -21,7 +21,7 @@ static class SeparatedStringFactsSrializer
         foreach (var fact in facts)
         {
             if(sb.Length != 0) sb.Append(", ");
-            sb.Append($"{fact.Key}={ToStringVal(fact.Value)}");
+            sb.Append($"{fact.Key}={ToStringVal(fact.Value?.Value)}");
         }
 
         return sb.ToString();
@@ -31,7 +31,7 @@ static class SeparatedStringFactsSrializer
     {
         if (value == null) return "null";
         
-        if (value.GetType().IsPrimitive) return value.ToString();
+        if (value.GetType().IsPrimitive) return value.ToString()!;
         if (value is string strVal) return $"\"{strVal}\"";
         if (value is Guid guidVal) return guidVal.ToString(Formats.Guid);
         if (value is DateTime dtVal) return dtVal.ToString(Formats.DateTime);

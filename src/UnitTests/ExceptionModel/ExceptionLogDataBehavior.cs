@@ -49,11 +49,11 @@ public class ExceptionLogDataBehavior
 
         // Assert
         Assert.NotNull(facts);
-        Assert.Equal(factValue, facts[factName]);
+        Assert.Equal(factValue, facts[factName].Value);
     }
 
     [Fact]
-    public void ShouldReplaceFactWithTheSameName()
+    public void ShouldCollectValuesWhenFactNameAlreadyExists()
     {
         // Arrange
         const string message = "boom";
@@ -68,11 +68,15 @@ public class ExceptionLogDataBehavior
         data.AddFact(factName, secondValue);
 
         var facts = data.GetFacts();
+        var fact = facts?[factName];
+        var values = fact?.ToArray();
 
         // Assert
         Assert.NotNull(facts);
         Assert.Single(facts);
-        Assert.Equal(secondValue, facts[factName]);
+        Assert.NotNull(fact);
+        Assert.True(fact.IsArray);
+        Assert.Equal(new object[] { firstValue, secondValue }, values);
     }
 
     [Fact]
@@ -96,7 +100,7 @@ public class ExceptionLogDataBehavior
 
         // Assert
         Assert.NotNull(facts);
-        Assert.Equal(factValue, facts[factName]);
-        Assert.Equal(attempt, facts[attemptName]);
+        Assert.Equal(factValue, facts[factName].Value);
+        Assert.Equal(attempt, facts[attemptName].Value);
     }
 }

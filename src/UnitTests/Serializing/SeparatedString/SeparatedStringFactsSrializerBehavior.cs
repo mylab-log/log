@@ -41,8 +41,8 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["count"] = count,
-            ["name"] = name
+            ["count"] = LogFactValue.CreateSimple(count),
+            ["name"] = LogFactValue.CreateSimple(name)
         };
         var expected = "count=" + count + ", name=\"" + name + "\"";
 
@@ -61,7 +61,7 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["count"] = count
+            ["count"] = LogFactValue.CreateSimple(count)
         };
         var expected = "count=" + count;
 
@@ -80,7 +80,7 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["enabled"] = enabled
+            ["enabled"] = LogFactValue.CreateSimple(enabled)
         };
         var expected = "enabled=" + enabled;
 
@@ -99,7 +99,7 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["name"] = name
+            ["name"] = LogFactValue.CreateSimple(name)
         };
         var expected = "name=\"" + name + "\"";
 
@@ -119,7 +119,7 @@ public class SeparatedStringFactsSrializerBehavior
         var id = Guid.Parse(idText);
         var facts = new LogFacts
         {
-            ["id"] = id
+            ["id"] = LogFactValue.CreateSimple(id)
         };
         var expected = "id=" + id.ToString(Formats.Guid);
 
@@ -138,7 +138,7 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["moment"] = moment
+            ["moment"] = LogFactValue.CreateSimple(moment)
         };
         var expected = "moment=" + moment.ToString(Formats.DateTime);
 
@@ -157,7 +157,7 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["offset"] = moment
+            ["offset"] = LogFactValue.CreateSimple(moment)
         };
         var expected = "offset=" + moment.ToString(Formats.DateTime);
 
@@ -176,7 +176,7 @@ public class SeparatedStringFactsSrializerBehavior
 
         var facts = new LogFacts
         {
-            ["duration"] = duration
+            ["duration"] = LogFactValue.CreateSimple(duration)
         };
         var expected = "duration=" + duration.ToString(Formats.TimeSpan);
 
@@ -209,7 +209,7 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         var facts = new LogFacts
         {
-            ["extra"] = new object()
+            ["extra"] = LogFactValue.CreateSimple(new object())
         };
 
         // Act

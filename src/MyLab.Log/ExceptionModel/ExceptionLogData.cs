@@ -7,7 +7,7 @@ namespace MyLab.Log.ExceptionModel;
 /// </summary>
 public class ExceptionLogData
 {
-    const string FactsKey = "facts";
+    const string FactsKey = "mylab-log-facts";
 
     readonly Exception _e;
 
@@ -36,14 +36,7 @@ public class ExceptionLogData
             _e.Data.Add(FactsKey, exceptionFacts);
         }
 
-        if (exceptionFacts.ContainsKey(factName))
-        {
-            exceptionFacts[factName] = factValue;
-        }
-        else
-        {
-            exceptionFacts.Add(factName, factValue);
-        }
+        exceptionFacts.AddFact(factName, LogFactValue.CreateSimple(factValue));
     }
 
     /// <summary>Gets conditions for Exception</summary>
