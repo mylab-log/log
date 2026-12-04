@@ -11,7 +11,7 @@ public class LogFactValueBehavior
         const string value = "ann";
 
         // Act
-        var fact = LogFactValue.CreateSimple(value);
+        var fact = LogFact.CreateSimple(value);
 
         // Assert
         Assert.False(fact.IsArray);
@@ -24,7 +24,7 @@ public class LogFactValueBehavior
         // Arrange
 
         // Act
-        var fact = LogFactValue.CreateSimple(null!);
+        var fact = LogFact.CreateSimple(null!);
 
         // Assert
         Assert.False(fact.IsArray);
@@ -37,10 +37,10 @@ public class LogFactValueBehavior
         // Arrange
         const string additionValue = "bob";
 
-        var addition = LogFactValue.CreateSimple(additionValue);
+        var addition = LogFact.CreateSimple(additionValue);
 
         // Act
-        var error = Record.Exception(() => LogFactValue.CreateArray(null!, addition));
+        var error = Record.Exception(() => LogFact.CreateArray(null!, addition));
 
         // Assert
         var argumentError = Assert.IsType<ArgumentNullException>(error);
@@ -53,10 +53,10 @@ public class LogFactValueBehavior
         // Arrange
         const string initialValue = "ann";
 
-        var initial = LogFactValue.CreateSimple(initialValue);
+        var initial = LogFact.CreateSimple(initialValue);
 
         // Act
-        var error = Record.Exception(() => LogFactValue.CreateArray(initial, null!));
+        var error = Record.Exception(() => LogFact.CreateArray(initial, null!));
 
         // Assert
         var argumentError = Assert.IsType<ArgumentNullException>(error);
@@ -70,11 +70,11 @@ public class LogFactValueBehavior
         const string first = "ann";
         const string second = "bob";
 
-        var initial = LogFactValue.CreateSimple(first);
-        var addition = LogFactValue.CreateSimple(second);
+        var initial = LogFact.CreateSimple(first);
+        var addition = LogFact.CreateSimple(second);
 
         // Act
-        var fact = LogFactValue.CreateArray(initial, addition);
+        var fact = LogFact.CreateArray(initial, addition);
 
         var values = fact.ToArray();
 
@@ -89,11 +89,11 @@ public class LogFactValueBehavior
         // Arrange
         const string first = "ann";
 
-        var initial = LogFactValue.CreateSimple(first);
-        var addition = LogFactValue.CreateSimple(null!);
+        var initial = LogFact.CreateSimple(first);
+        var addition = LogFact.CreateSimple(null!);
 
         // Act
-        var fact = LogFactValue.CreateArray(initial, addition);
+        var fact = LogFact.CreateArray(initial, addition);
 
         var values = fact.ToArray();
 
@@ -110,13 +110,13 @@ public class LogFactValueBehavior
         const string second = "bob";
         const string third = "cia";
 
-        var array = LogFactValue.CreateArray(
-            LogFactValue.CreateSimple(first),
-            LogFactValue.CreateSimple(second));
-        var addition = LogFactValue.CreateSimple(third);
+        var array = LogFact.CreateArray(
+            LogFact.CreateSimple(first),
+            LogFact.CreateSimple(second));
+        var addition = LogFact.CreateSimple(third);
 
         // Act
-        var fact = LogFactValue.CreateArray(array, addition);
+        var fact = LogFact.CreateArray(array, addition);
 
         var values = fact.ToArray();
 
@@ -133,13 +133,13 @@ public class LogFactValueBehavior
         const string second = "bob";
         const string third = "cia";
 
-        var initial = LogFactValue.CreateSimple(first);
-        var array = LogFactValue.CreateArray(
-            LogFactValue.CreateSimple(second),
-            LogFactValue.CreateSimple(third));
+        var initial = LogFact.CreateSimple(first);
+        var array = LogFact.CreateArray(
+            LogFact.CreateSimple(second),
+            LogFact.CreateSimple(third));
 
         // Act
-        var fact = LogFactValue.CreateArray(initial, array);
+        var fact = LogFact.CreateArray(initial, array);
 
         var values = fact.ToArray();
 
@@ -157,15 +157,15 @@ public class LogFactValueBehavior
         const string third = "cia";
         const string fourth = "dan";
 
-        var initial = LogFactValue.CreateArray(
-            LogFactValue.CreateSimple(first),
-            LogFactValue.CreateSimple(second));
-        var addition = LogFactValue.CreateArray(
-            LogFactValue.CreateSimple(third),
-            LogFactValue.CreateSimple(fourth));
+        var initial = LogFact.CreateArray(
+            LogFact.CreateSimple(first),
+            LogFact.CreateSimple(second));
+        var addition = LogFact.CreateArray(
+            LogFact.CreateSimple(third),
+            LogFact.CreateSimple(fourth));
 
         // Act
-        var fact = LogFactValue.CreateArray(initial, addition);
+        var fact = LogFact.CreateArray(initial, addition);
 
         var values = fact.ToArray();
 

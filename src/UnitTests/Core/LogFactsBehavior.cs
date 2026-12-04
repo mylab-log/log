@@ -27,7 +27,7 @@ public class LogFactsBehavior
         var facts = new LogFacts();
 
         // Act
-        facts.AddFact(name, LogFactValue.CreateSimple(value));
+        facts.AddFact(name, LogFact.CreateSimple(value));
 
         var fact = facts[name];
 
@@ -45,7 +45,7 @@ public class LogFactsBehavior
         const string value = "ann";
 
         var facts = new LogFacts();
-        var fact = LogFactValue.CreateSimple(value);
+        var fact = LogFact.CreateSimple(value);
 
         // Act
         facts[name] = fact;
@@ -64,8 +64,8 @@ public class LogFactsBehavior
         const string second = "bob";
 
         var facts = new LogFacts();
-        facts[name] = LogFactValue.CreateSimple(first);
-        var replacement = LogFactValue.CreateSimple(second);
+        facts[name] = LogFact.CreateSimple(first);
+        var replacement = LogFact.CreateSimple(second);
 
         // Act
         facts[name] = replacement;
@@ -101,9 +101,9 @@ public class LogFactsBehavior
         const string name = "user";
         const string value = "ann";
 
-        var origin = new Dictionary<string, LogFactValue>
+        var origin = new Dictionary<string, LogFact>
         {
-            [name] = LogFactValue.CreateSimple(value)
+            [name] = LogFact.CreateSimple(value)
         };
 
         // Act
@@ -125,14 +125,14 @@ public class LogFactsBehavior
         const string original = "ann";
         const string replacement = "bob";
 
-        var origin = new Dictionary<string, LogFactValue>
+        var origin = new Dictionary<string, LogFact>
         {
-            [name] = LogFactValue.CreateSimple(original)
+            [name] = LogFact.CreateSimple(original)
         };
         var facts = new LogFacts(origin);
 
         // Act
-        origin[name] = LogFactValue.CreateSimple(replacement);
+        origin[name] = LogFact.CreateSimple(replacement);
 
         // Assert
         Assert.Equal(original, facts[name].Value);
@@ -147,10 +147,10 @@ public class LogFactsBehavior
         const string second = "bob";
 
         var facts = new LogFacts();
-        facts.AddFact(name, LogFactValue.CreateSimple(first));
+        facts.AddFact(name, LogFact.CreateSimple(first));
 
         // Act
-        facts.AddFact(name, LogFactValue.CreateSimple(second));
+        facts.AddFact(name, LogFact.CreateSimple(second));
 
         var fact = facts[name];
         var values = fact.ToArray();
@@ -171,11 +171,11 @@ public class LogFactsBehavior
         const string third = "cia";
 
         var facts = new LogFacts();
-        facts.AddFact(name, LogFactValue.CreateSimple(first));
-        facts.AddFact(name, LogFactValue.CreateSimple(second));
+        facts.AddFact(name, LogFact.CreateSimple(first));
+        facts.AddFact(name, LogFact.CreateSimple(second));
 
         // Act
-        facts.AddFact(name, LogFactValue.CreateSimple(third));
+        facts.AddFact(name, LogFact.CreateSimple(third));
 
         var values = facts[name].ToArray();
 
@@ -195,8 +195,8 @@ public class LogFactsBehavior
         const string secondValue = "rome";
 
         var facts = new LogFacts();
-        facts.AddFact(firstName, LogFactValue.CreateSimple(firstValue));
-        facts.AddFact(secondName, LogFactValue.CreateSimple(secondValue));
+        facts.AddFact(firstName, LogFact.CreateSimple(firstValue));
+        facts.AddFact(secondName, LogFact.CreateSimple(secondValue));
 
         // Act
         var pairs = facts.ToArray();

@@ -68,8 +68,8 @@ public partial class MyLab2ConsoleFormatterBehavior
         const string cityValue = "rome";
 
         var scopeFacts = new LogFacts();
-        scopeFacts.AddFact(userName, LogFactValue.CreateSimple(userValue));
-        scopeFacts.AddFact(cityName, LogFactValue.CreateSimple(cityValue));
+        scopeFacts.AddFact(userName, LogFact.CreateSimple(userValue));
+        scopeFacts.AddFact(cityName, LogFact.CreateSimple(cityValue));
         LogState? captured = null;
         var provider = CreateServices(state => captured = state);
         var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
@@ -108,8 +108,8 @@ public partial class MyLab2ConsoleFormatterBehavior
         const string cityValue = "rome";
 
         var scopeFacts = new LogFacts();
-        scopeFacts.AddFact(userName, LogFactValue.CreateSimple(userValue));
-        scopeFacts.AddFact(cityName, LogFactValue.CreateSimple(cityValue));
+        scopeFacts.AddFact(userName, LogFact.CreateSimple(userValue));
+        scopeFacts.AddFact(cityName, LogFact.CreateSimple(cityValue));
         LogState? captured = null;
         var provider = CreateServices(state => captured = state);
         var scopeLogger = provider.GetRequiredService<ILogger<ScopeCategory>>();

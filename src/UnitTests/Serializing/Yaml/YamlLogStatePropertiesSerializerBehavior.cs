@@ -19,10 +19,10 @@ public class YamlLogStatePropertiesSerializerBehavior
 
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["item-id"] = LogFactValue.CreateSimple(itemId),
-                ["user-name"] = LogFactValue.CreateSimple(userName)
+                ["item-id"] = LogFact.CreateSimple(itemId),
+                ["user-name"] = LogFact.CreateSimple(userName)
             });
 
         // Act
@@ -71,9 +71,9 @@ public class YamlLogStatePropertiesSerializerBehavior
 
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["moment"] = LogFactValue.CreateSimple(moment)
+                ["moment"] = LogFact.CreateSimple(moment)
             });
 
         // Act
@@ -95,9 +95,9 @@ public class YamlLogStatePropertiesSerializerBehavior
         var link = new Uri(address);
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["link"] = LogFactValue.CreateSimple(link)
+                ["link"] = LogFact.CreateSimple(link)
             });
 
         // Act
@@ -116,9 +116,9 @@ public class YamlLogStatePropertiesSerializerBehavior
 
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["payload"] = LogFactValue.CreateSimple(payload)
+                ["payload"] = LogFact.CreateSimple(payload)
             });
 
         // Act
@@ -134,9 +134,9 @@ public class YamlLogStatePropertiesSerializerBehavior
         // Arrange
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["empty-bin"] = LogFactValue.CreateSimple(Array.Empty<byte>())
+                ["empty-bin"] = LogFact.CreateSimple(Array.Empty<byte>())
             });
 
         // Act
@@ -156,9 +156,9 @@ public class YamlLogStatePropertiesSerializerBehavior
 
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["ticket"] = LogFactValue.CreateSimple(new Ticket(ticketId))
+                ["ticket"] = LogFact.CreateSimple(new Ticket(ticketId))
             });
 
         // Act
@@ -175,9 +175,9 @@ public class YamlLogStatePropertiesSerializerBehavior
         // Arrange
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["note"] = LogFactValue.CreateSimple(null!)
+                ["note"] = LogFact.CreateSimple(null!)
             });
 
         // Act
@@ -195,9 +195,9 @@ public class YamlLogStatePropertiesSerializerBehavior
         // Arrange
         var properties = new LogStateProperties();
         (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFactValue>
+            new Dictionary<string, LogFact>
             {
-                ["bad"] = LogFactValue.CreateSimple(new BrokenYaml())
+                ["bad"] = LogFact.CreateSimple(new BrokenYaml())
             });
 
         // Act

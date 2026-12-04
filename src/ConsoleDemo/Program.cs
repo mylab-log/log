@@ -51,8 +51,8 @@ void WriteLog(Action<ILoggingBuilder> configure)
             Exception = exception,
             Facts = new LogFacts
             {
-                ["item-id"] = LogFactValue.CreateSimple(123),
-                ["user-name"] = LogFactValue.CreateSimple("foo-user")
+                ["item-id"] = LogFact.CreateSimple(123),
+                ["user-name"] = LogFact.CreateSimple("foo-user")
             }
         }
     };

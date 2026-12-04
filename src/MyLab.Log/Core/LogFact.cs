@@ -1,46 +1,32 @@
-﻿using System.Collections;
+﻿using Microsoft.Extensions.Logging;
+using System.Collections;
 
 namespace MyLab.Log.Core;
 
-public class LogFactValue : IEnumerable<object>
+public class LogFact : IEnumerable<object>
 {
     public object? Value { get; init; }
     public bool IsArray { get; init; }
 
-    LogFactValue(object? value, bool isArray)
+    public LogLevel Level { get; set; } = LogLevel.None;
+
+    LogFact(object? value, bool isArray)
     {
         Value = value;
         IsArray = isArray;
     }
 
-    public static LogFactValue CreateSimple(object? value)
+    public static LogFact CreateSimple(object? value)
     {
-        return new LogFactValue(value, false);
+        return new LogFact(value, false);
     }
 
-    public static LogFactValue CreateArray(LogFactValue initial, LogFactValue addition)
+    public static LogFact CreateArray(LogFact initial, LogFact addition)
     {
         if (initial == null) throw new ArgumentNullException(nameof(initial));
         if (addition == null) throw new ArgumentNullException(nameof(addition));
 
         var values = new List<object?>();
-
-        //if (initial.Value != null)
-        //{
-        //    if (initial.IsArray)
-        //        values.AddRange((IEnumerable<object>)initial.Value);
-        //    else
-        //        values.Add(initial.Value);
-        //}
-
-        //if (addition.Value != null)
-        //{
-        //    if (addition.IsArray)
-        //        values.AddRange((IEnumerable<object>)addition.Value);
-        //    else
-        //        values.Add(addition.Value);
-        //}
-
     
         if (initial is { IsArray: true, Value: not null })
             values.AddRange((IEnumerable<object>)initial.Value);
@@ -53,7 +39,7 @@ public class LogFactValue : IEnumerable<object>
             values.Add(addition.Value);
     
 
-        return new LogFactValue(values.ToArray(), true);
+        return new LogFact(values.ToArray(), true);
     }
 
     public IEnumerator<object> GetEnumerator()

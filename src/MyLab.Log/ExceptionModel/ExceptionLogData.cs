@@ -36,7 +36,7 @@ public class ExceptionLogData
             _e.Data.Add(FactsKey, exceptionFacts);
         }
 
-        exceptionFacts.AddFact(factName, LogFactValue.CreateSimple(factValue));
+        exceptionFacts.AddFact(factName, LogFact.CreateSimple(factValue));
     }
 
     /// <summary>Gets conditions for Exception</summary>
