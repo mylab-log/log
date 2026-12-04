@@ -30,7 +30,8 @@
   </ItemGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="ConsoleDemo" /> 
+		<InternalsVisibleTo Include="ConsoleDemo" />
+		<InternalsVisibleTo Include="UnitTests" /> 
 	</ItemGroup>
 
   <ItemGroup>

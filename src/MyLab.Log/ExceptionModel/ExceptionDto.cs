@@ -20,7 +20,7 @@ namespace MyLab.Log.ExceptionModel
         /// Contains exception hash 
         /// </summary>
         /// <remarks>
-        /// If dto created based on exception object then this property value calculated automatically based on message, type and stacktrace (without line numbers) this exception with exception traces of aggregated and inner exceptions
+        /// If dto created based on exception object then this property value calculated automatically based on message (digits and text in apostrophes or quotes are ignored), type and stacktrace (without line numbers) of this exception and of its aggregated and inner exceptions
         /// </remarks>
         public string? Hash { get; private set; }
         /// <summary>
@@ -85,7 +85,7 @@ namespace MyLab.Log.ExceptionModel
 
         private static string CalcHash(ExceptionDto dto)
         {
-            var traceDataBuilder = new StringBuilder(dto.Message);
+            var traceDataBuilder = new StringBuilder(NormalizeMessage(dto.Message));
 
             if (dto.Type != null) traceDataBuilder.AppendLine(dto.Type);
             if (dto.StackTrace != null)
@@ -117,6 +117,34 @@ namespace MyLab.Log.ExceptionModel
             var binHash = md5.ComputeHash(bin);
 
             return BitConverter.ToString(binHash).Replace("-", "").ToLower();
+        }
+
+        static string NormalizeMessage(string message)
+        {
+            var normalized = new StringBuilder(message.Length);
+
+            for (var i = 0; i < message.Length; i++)
+            {
+                var current = message[i];
+                if (current is '\'' or '"')
+                {
+                    normalized.Append(current);
+                    var closing = message.IndexOf(current, i + 1);
+                    if (closing < 0)
+                        continue;
+
+                    normalized.Append(current);
+                    i = closing;
+                    continue;
+                }
+
+                if (current is >= '0' and <= '9')
+                    continue;
+
+                normalized.Append(current);
+            }
+
+            return normalized.ToString();
         }
 
         void IYamlConvertible.Read(IParser parser, Type expectedType, ObjectDeserializer nestedObjectDeserializer)

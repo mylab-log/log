@@ -3,9 +3,6 @@ using YamlDotNet.Serialization;
 
 namespace MyLab.Log.Serializing.Yaml;
 
-/// <summary>
-/// Serializes <see cref="LogStateProperties"/> into YAML format
-/// </summary>
 public static class YamlLogStatePropertiesSerializer
 {
     static readonly ISerializer Serializer = new SerializerBuilder()

@@ -71,6 +71,8 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
             );
         }
 
+        _options.DebugLogStateHandler?.Invoke(mylabLogState);
+
         var logStateWriter = new LogStateStringWriter
         {
             MessageOnly = _options.SingleLine is true
