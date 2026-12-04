@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
 using System.Text;
+using MyLab.Log.Scopes;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
@@ -12,6 +13,11 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 {
     public const string FormatterName = "mylab2";
     const string DefaultTimeStampFormat = "HH:mm:ss.fff";
+
+    private static readonly IScopeEnricher[] ScopeEnrichers = new[]
+    {
+        new FactScopeEnricher()
+    };
 
     readonly MyLabFormatterOptions _options;
 
@@ -32,6 +38,23 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
     {
         var msgBuilder = new StringBuilder();
 
+        WriteHeader(logEntry, msgBuilder);
+
+        var mylabLogState = PrepareLogState(logEntry);
+
+        if(scopeProvider != null)
+            EnrichLogState(mylabLogState, scopeProvider);
+        
+        WriteEntry(mylabLogState, msgBuilder);
+
+        var fullMessage = msgBuilder.ToString();
+
+        textWriter.WriteLine(fullMessage);
+        _options.DebugWriter?.WriteLine(fullMessage);
+    }
+
+    private void WriteHeader<TState>(LogEntry<TState> logEntry, StringBuilder msgBuilder)
+    {
         msgBuilder.Append($"[{GetTimeStamp()}] ");
 
         _coloredLogLevelSource.Write(msgBuilder, logEntry.LogLevel);
@@ -40,44 +63,58 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
         if (logEntry.EventId.Id != 0)
             msgBuilder.Append($":{logEntry.EventId.Id}");
         msgBuilder.Append("] ");
-
-        WriteEntry(msgBuilder, logEntry);
-
-        var fullMessage = msgBuilder.ToString();
-
-        textWriter.WriteLine(fullMessage);
-        _options.DebugWriter?.WriteLine(fullMessage);
     }
 
     string GetTimeStamp() => GetNow().ToString(_options.TimestampFormat ?? DefaultTimeStampFormat);
 
     DateTimeOffset GetNow() => _options.UseUtcTimestamp ? DateTimeOffset.UtcNow : DateTimeOffset.Now;
 
-    void WriteEntry<TState>(StringBuilder sb, in LogEntry<TState> logEntry)
+    void WriteEntry(in LogState logState, StringBuilder sb)
     {
-        
-        if (logEntry.State is LogState mylabLogState)
-        {
-        }
-        else
-        {
-            var msg = logEntry.Formatter(logEntry.State, null);
-            mylabLogState = new LogState
-            (
-                msg,
-                logEntry.Exception != null 
-                    ? new LogStateProperties(Exception: ExceptionDto.Create(logEntry.Exception)) 
-                    : null
-            );
-        }
-
-        _options.DebugLogStateHandler?.Invoke(mylabLogState);
+        _options.DebugLogStateHandler?.Invoke(logState);
 
         var logStateWriter = new LogStateStringWriter
         {
             MessageOnly = _options.SingleLine is true
         };
 
-        logStateWriter.Write(mylabLogState, sb);
+        logStateWriter.Write(logState, sb);
+    }
+
+    private static LogState PrepareLogState<TState>(LogEntry<TState> logEntry)
+    {
+        if (logEntry.State is LogState mylabLogState)
+        {
+        }
+        else
+        {
+            var msg = logEntry.Formatter(logEntry.State, null);
+            mylabLogState = new LogState(msg);
+
+            if (logEntry.Exception != null)
+            {
+                mylabLogState.Properties = new LogStateProperties
+                {
+                    Exception = ExceptionDto.Create(logEntry.Exception)
+                };
+            }
+        }
+
+        return mylabLogState;
+    }
+
+    private void EnrichLogState(LogState logState, IExternalScopeProvider scopeProvider)
+    {
+        var scopes = new List<object>();
+
+        scopeProvider.ForEachScope((scope, state) =>
+        {
+            if(scope != null) state.Add(scope);
+        }, scopes);
+
+        foreach (var scopeEnricher in ScopeEnrichers)
+        {
+            scopeEnricher.Enrich(scopes, logState);
+        }
     }
 }

@@ -17,11 +17,13 @@ public class YamlLogStatePropertiesSerializerBehavior
         const string userName = "foo-user";
         const string expected = "Facts:\r\n  item-id: 123\r\n  user-name: foo-user\r\n";
 
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["item-id"] = LogFactValue.CreateSimple(itemId),
-            ["user-name"] = LogFactValue.CreateSimple(userName)
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["item-id"] = LogFactValue.CreateSimple(itemId),
+                ["user-name"] = LogFactValue.CreateSimple(userName)
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -38,7 +40,10 @@ public class YamlLogStatePropertiesSerializerBehavior
 
         var exception = new InvalidOperationException(message);
         var dto = ExceptionDto.Create(exception);
-        var properties = new LogStateProperties(Exception: dto);
+        var properties = new LogStateProperties
+        {
+            Exception = dto
+        };
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -64,10 +69,12 @@ public class YamlLogStatePropertiesSerializerBehavior
         var moment = new DateTime(2024, 5, 6, 7, 8, 9, 10, DateTimeKind.Utc);
         var momentText = moment.ToString(Formats.DateTime);
 
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["moment"] = LogFactValue.CreateSimple(moment)
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["moment"] = LogFactValue.CreateSimple(moment)
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -86,10 +93,12 @@ public class YamlLogStatePropertiesSerializerBehavior
         const string address = "https://example.com/a";
 
         var link = new Uri(address);
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["link"] = LogFactValue.CreateSimple(link)
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["link"] = LogFactValue.CreateSimple(link)
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -105,10 +114,12 @@ public class YamlLogStatePropertiesSerializerBehavior
         var payload = new byte[] { 1, 2, 3, 4 };
         var encoded = Convert.ToBase64String(payload);
 
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["payload"] = LogFactValue.CreateSimple(payload)
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["payload"] = LogFactValue.CreateSimple(payload)
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -121,10 +132,12 @@ public class YamlLogStatePropertiesSerializerBehavior
     public void ShouldMarkEmptyByteArray()
     {
         // Arrange
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["empty-bin"] = LogFactValue.CreateSimple(Array.Empty<byte>())
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["empty-bin"] = LogFactValue.CreateSimple(Array.Empty<byte>())
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -141,10 +154,12 @@ public class YamlLogStatePropertiesSerializerBehavior
         // Arrange
         const string ticketId = "42";
 
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["ticket"] = LogFactValue.CreateSimple(new Ticket(ticketId))
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["ticket"] = LogFactValue.CreateSimple(new Ticket(ticketId))
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -158,10 +173,12 @@ public class YamlLogStatePropertiesSerializerBehavior
     public void ShouldWriteNullFactAsNullMarker()
     {
         // Arrange
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["note"] = LogFactValue.CreateSimple(null!)
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["note"] = LogFactValue.CreateSimple(null!)
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
@@ -176,10 +193,12 @@ public class YamlLogStatePropertiesSerializerBehavior
     public void ShouldWriteErrorDocumentWhenValueCannotBeSerialized()
     {
         // Arrange
-        var properties = new LogStateProperties(new LogFacts
-        {
-            ["bad"] = LogFactValue.CreateSimple(new BrokenYaml())
-        });
+        var properties = new LogStateProperties();
+        (properties.Facts ??= new LogFacts()).AddFacts(
+            new Dictionary<string, LogFactValue>
+            {
+                ["bad"] = LogFactValue.CreateSimple(new BrokenYaml())
+            });
 
         // Act
         var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);

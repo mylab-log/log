@@ -193,7 +193,7 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         var facts = new LogFacts
         {
-            ["empty"] = null!
+            ["empty"] = LogFactValue.CreateSimple(null!)
         };
 
         // Act

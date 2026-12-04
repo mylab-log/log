@@ -2,8 +2,8 @@
 
 namespace MyLab.Log.Core;
 
-public record LogStateProperties
-(
-    LogFacts? Facts = null, 
-    ExceptionDto? Exception = null
-);
+public class LogStateProperties
+{
+    public LogFacts? Facts { get; set; }
+    public ExceptionDto? Exception { get; set; }
+}

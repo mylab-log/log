@@ -15,7 +15,7 @@ class LogStateStringWriter
 
     public void Write(LogState logState, StringBuilder sb)
     {
-        PrepareLogParts(logState, out string message, out LogStateProperties? props);
+        PrepareLogParts(logState, out var message, out var props);
 
         sb.Append(message);
 
@@ -31,7 +31,10 @@ class LogStateStringWriter
         if (logState.Properties?.Facts != null && TryShortFacts(logState.Properties.Facts, out var shortenFacts))
         {
             message = ToSingleString($"{logState.Message} [{shortenFacts}]");
-            props = logState.Properties with { Facts = null };
+            props = new LogStateProperties
+            {
+                Exception = logState.Properties.Exception
+            };
         }
         else
         {

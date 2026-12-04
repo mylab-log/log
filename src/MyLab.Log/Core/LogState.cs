@@ -1,7 +1,7 @@
 ﻿namespace MyLab.Log.Core;
 
-public record LogState
-(
-    string Message,
-    LogStateProperties? Properties = null
-);
+public class LogState(string message)
+{
+    public string Message { get; } = message;
+    public LogStateProperties? Properties { get; set; }
+}

@@ -44,20 +44,18 @@ void WriteLog(Action<ILoggingBuilder> configure)
         exception = e;
     }
 
-    var logState = new LogState
-        (
-            "This is Error!\n And second string of description",
-            new LogStateProperties
-                (
-                    Facts: new LogFacts(
-                        new Dictionary<string, LogFactValue>
-                        {
-                            ["item-id"] = LogFactValue.CreateSimple(123),
-                            ["user-name"] = LogFactValue.CreateSimple("foo-user")
-                        }),
-                    exception
-                )
-            );
+    var logState = new LogState("This is Error!\n And second string of description")
+    {
+        Properties = new LogStateProperties
+        {
+            Exception = exception,
+            Facts = new LogFacts
+            {
+                ["item-id"] = LogFactValue.CreateSimple(123),
+                ["user-name"] = LogFactValue.CreateSimple("foo-user")
+            }
+        }
+    };
 
     logger.Log(LogLevel.Error, errorId, logState, exception, LogStateFormatter.Func);
 

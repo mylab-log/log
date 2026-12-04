@@ -30,14 +30,26 @@ public class LogFacts : IEnumerable<KeyValuePair<string, LogFactValue>>
     public LogFactValue this[string factName]
     {
         get => _pairs[factName];
-        set => _pairs[factName] = value;
+        // ReSharper disable once SuspiciousParameterNameInArgumentNullException
+        set => _pairs[factName] = value ?? throw new ArgumentNullException(nameof(factName));
     }
 
     public void AddFact(string name, LogFactValue value)
     {
+        if (name == null) throw new ArgumentNullException(nameof(name));
+        if (value == null) throw new ArgumentNullException(nameof(value));
+        
         if (_pairs.TryAdd(name, value)) return;
 
         _pairs[name] = LogFactValue.CreateArray(_pairs[name], value);
+    }
+
+    public void AddFacts(IEnumerable<KeyValuePair<string, LogFactValue>> facts)
+    {
+        foreach (var fact in facts)
+        {
+            AddFact(fact.Key, fact.Value);
+        }
     }
 
     public IEnumerator<KeyValuePair<string, LogFactValue>> GetEnumerator()
