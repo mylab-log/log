@@ -1,10 +1,10 @@
-﻿using System.Text;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
+using System.Text;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
@@ -65,22 +65,17 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
             mylabLogState = new LogState
             (
                 msg,
-                Exception: logEntry.Exception != null ? ExceptionDto.Create(logEntry.Exception) : null
+                logEntry.Exception != null 
+                    ? new LogStateProperties(Exception: ExceptionDto.Create(logEntry.Exception)) 
+                    : null
             );
         }
 
-        sb.Append(ToSingleString(mylabLogState.Message));
-
-        if (logEntry.Exception != null && _options.SingleLine is not true)
+        var logStateWriter = new LogStateStringWriter
         {
-            sb.AppendLine();
-            sb.Append('\t');
-            sb.Append(ShiftString(logEntry.Exception.ToString()));
-            //sb.Append(logEntry.Exception);
-        }
+            MessageOnly = _options.SingleLine is true
+        };
+
+        logStateWriter.Write(mylabLogState, sb);
     }
-
-    string ShiftString(string origin) => origin.Replace(Environment.NewLine, Environment.NewLine + "\t");
-
-    string ToSingleString(string origin) => origin.Replace("\n", " ");
 }

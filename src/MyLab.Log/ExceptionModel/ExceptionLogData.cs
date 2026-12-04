@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using MyLab.Log.Core;
+﻿using MyLab.Log.Core;
 
 namespace MyLab.Log.ExceptionModel;
 
@@ -9,7 +8,6 @@ namespace MyLab.Log.ExceptionModel;
 public class ExceptionLogData
 {
     const string FactsKey = "facts";
-    const string DataFactsKey = "data-entries";
 
     readonly Exception _e;
 
@@ -27,9 +25,10 @@ public class ExceptionLogData
     public void AddFact(string factName, object factValue)
     {
         LogFacts exceptionFacts;
-        if (_e.Data.Contains(FactsKey))
+
+        if (_e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFacts entryFacts)
         {
-            exceptionFacts = (LogFacts)_e.Data[FactsKey];
+            exceptionFacts = entryFacts;
         }
         else
         {
@@ -48,34 +47,8 @@ public class ExceptionLogData
     }
 
     /// <summary>Gets conditions for Exception</summary>
-    public LogFacts GetFacts()
-    {
-        LogFacts facts = null;
-
-        var dataEntries = new Dictionary<string, object>();
-
-        foreach (DictionaryEntry entry in _e.Data)
-        {
-            if (entry.Key is string strKey)
-            {
-                if (strKey == FactsKey && entry.Value is LogFacts entryFacts)
-                {
-                    facts = new LogFacts(entryFacts);
-                }
-                else
-                {
-                    dataEntries.Add(strKey, entry.Value);
-                }
-            }    
-        }
-
-        if (facts == null) facts = new LogFacts();
-
-        if (dataEntries.Count > 0)
-        {
-            facts.Add(DataFactsKey, dataEntries);
-        }
-
-        return facts;
-    }
+    public LogFacts? GetFacts()
+        => _e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFacts entryFacts
+            ? entryFacts
+            : null;
 }

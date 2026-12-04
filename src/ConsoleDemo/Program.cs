@@ -1,11 +1,17 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using MyLab.Log.Core;
+using MyLab.Log.ExceptionModel;
 using MyLab.Log.Formatters.MyLab2;
 
 WriteLog(l => l
     .AddConsole(o => o.FormatterName = MyLab2ConsoleFormatter.FormatterName)
     .AddConsoleFormatter<MyLab2ConsoleFormatter, MyLabFormatterOptions>()
 );
+//WriteLog(l => l.AddSimpleConsole(o =>
+//{
+//    o.IncludeScopes = true;
+//}));
 //WriteLog(l => l.AddConsole(o => o.FormatterName = ConsoleFormatterNames.Systemd));
 //WriteLog(l => l.AddConsole(o => o.FormatterName = ConsoleFormatterNames.Json));
 
@@ -30,12 +36,36 @@ void WriteLog(Action<ILoggingBuilder> configure)
     }
     catch (Exception e)
     {
+        var logdata = new ExceptionLogData(e);
+        logdata.AddFact("exception-fact", "foo");
+
         exception = e;
     }
 
-    logger.LogError(errorId, exception, "This is Error!\n And second string of description");
+    var logState = new LogState
+        (
+            "This is Error!\n And second string of description",
+            new LogStateProperties
+                (
+                    Facts: new LogFacts(
+                        new Dictionary<string, object>
+                        {
+                            
+                            ["item-id"] = 123,
+                            ["user-name"] = "foo-user"
+                        }),
+                    exception
+                )
+            );
 
-    logger.LogWarning("My warning for You!");
+    logger.Log(LogLevel.Error, errorId, logState, exception, LogStateFormatter.Func);
+
+    using (logger.BeginScope("My custom msg"))
+    {
+        logger.LogWarning("My warning for You!");
+    }
+
+    logger.LogWarning("My warning for You - 2!");
 }
 
 class LogCat;

@@ -15,34 +15,34 @@ namespace MyLab.Log.ExceptionModel
         /// <summary>
         /// Message
         /// </summary>
-        public string Message { get; set; }
+        public required string Message { get; init; }
         /// <summary>
         /// Contains exception hash 
         /// </summary>
         /// <remarks>
         /// If dto created based on exception object then this property value calculated automatically based on message, type and stacktrace (without line numbers) this exception with exception traces of aggregated and inner exceptions
         /// </remarks>
-        public string ExceptionTrace { get; set; }
+        public string? Hash { get; private set; }
         /// <summary>
         /// Exception facts
         /// </summary>
-        public LogFacts Facts { get; set; }
+        public LogFacts? Facts { get; set; }
         /// <summary>
         /// .NET type
         /// </summary>
-        public string Type { get; set; }
+        public string? Type { get; set; }
         /// <summary>
         /// Stack trace
         /// </summary>
-        public string StackTrace { get; set; }
+        public string? StackTrace { get; set; }
         /// <summary>
         /// Array of aggregated exceptions when origin exception is <see cref="AggregateException"/>
         /// </summary>
-        public ExceptionDto[] Aggregated { get; set; }
+        public ExceptionDto[]? Aggregated { get; set; }
         /// <summary>
         /// Inner exception
         /// </summary>
-        public ExceptionDto Inner { get; set; }
+        public ExceptionDto? Inner { get; set; }
 
         /// <summary>
         /// Creates <see cref="ExceptionDto"/> from <see cref="Exception"/>
@@ -64,9 +64,11 @@ namespace MyLab.Log.ExceptionModel
                 dto.Inner = Create(e.InnerException);
 
             var eLogData = new ExceptionLogData(e);
-            dto.Facts = new LogFacts(eLogData.GetFacts());
+            var exceptionFacts = eLogData.GetFacts();
+            if (exceptionFacts != null)
+                dto.Facts = new LogFacts(exceptionFacts);
 
-            dto.ExceptionTrace = CalcTrace(dto);
+            dto.Hash = CalcHash(dto);
 
             return dto;
         }
@@ -75,17 +77,16 @@ namespace MyLab.Log.ExceptionModel
         /// Implicit operator for casting an <see cref="Exception"/> into <see cref="ExceptionDto"/>
         /// </summary>
         /// <param name="e"></param>
-        public static implicit operator ExceptionDto(Exception e)
+        public static implicit operator ExceptionDto?(Exception? e)
         {
             if (e == null) return null;
             return Create(e);
         }
 
-        private static string CalcTrace(ExceptionDto dto)
+        private static string CalcHash(ExceptionDto dto)
         {
-            var traceDataBuilder = new StringBuilder();
+            var traceDataBuilder = new StringBuilder(dto.Message);
 
-            if (dto.Message != null) traceDataBuilder.AppendLine(dto.Message);
             if (dto.Type != null) traceDataBuilder.AppendLine(dto.Type);
             if (dto.StackTrace != null)
             {
@@ -104,11 +105,11 @@ namespace MyLab.Log.ExceptionModel
 
             if (dto.Aggregated != null)
             {
-                string aggregatedTraces = string.Join(" ", dto.Aggregated.Select(e => e.ExceptionTrace).Where(t => t != null));
+                string aggregatedTraces = string.Join(" ", dto.Aggregated.Select(e => e.Hash).Where(t => t != null));
                 traceDataBuilder.AppendLine(aggregatedTraces);
             }
 
-            if (dto.Inner != null) traceDataBuilder.AppendLine(dto.Inner.ExceptionTrace);
+            if (dto.Inner != null) traceDataBuilder.AppendLine(dto.Inner.Hash);
 
             var bin = Encoding.UTF8.GetBytes(traceDataBuilder.ToString());
             var md5 = MD5.Create();
@@ -127,16 +128,13 @@ namespace MyLab.Log.ExceptionModel
         {
             emitter.Emit(new MappingStart(null, null, false, MappingStyle.Block));
 
-            if (Message != null)
-            {
-                emitter.Emit(new Scalar(null, nameof(Message)));
-                emitter.Emit(new Scalar(null, Message));
-            }
+            emitter.Emit(new Scalar(null, nameof(Message)));
+            emitter.Emit(new Scalar(null, Message));
 
-            if (ExceptionTrace != null)
+            if (Hash != null)
             {
-                emitter.Emit(new Scalar(null, nameof(ExceptionTrace)));
-                emitter.Emit(new Scalar(null, ExceptionTrace));
+                emitter.Emit(new Scalar(null, nameof(Hash)));
+                emitter.Emit(new Scalar(null, Hash));
             }
 
             if (Type != null)
@@ -151,7 +149,7 @@ namespace MyLab.Log.ExceptionModel
                 emitter.Emit(new Scalar(null, StackTrace.Replace("\r\n", "\n")));
             }
 
-            if (Facts != null && Facts.Count > 0)
+            if (Facts is { Count: > 0 })
             {
                 emitter.Emit(new Scalar(null, nameof(Facts)));
                 nestedObjectSerializer(Facts);
@@ -163,7 +161,7 @@ namespace MyLab.Log.ExceptionModel
                 nestedObjectSerializer(Inner);
             }
 
-            if (Aggregated != null && Aggregated.Length > 0)
+            if (Aggregated is { Length: > 0 })
             {
                 emitter.Emit(new Scalar(null, nameof(Aggregated)));
 
