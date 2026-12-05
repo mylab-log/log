@@ -22,7 +22,7 @@ public class ExceptionLogData
     /// <summary>
     /// Adds log fact into exception 
     /// </summary>
-    public void AddFact(string factName, object factValue)
+    public void AddFact(LogFact fact)
     {
         LogFactCollection exceptionFacts;
 
@@ -36,7 +36,7 @@ public class ExceptionLogData
             _e.Data.Add(FactsKey, exceptionFacts);
         }
 
-        exceptionFacts.Add(new LogFact(factName, factValue));
+        exceptionFacts.Add(fact);
     }
 
     /// <summary>Gets conditions for Exception</summary>

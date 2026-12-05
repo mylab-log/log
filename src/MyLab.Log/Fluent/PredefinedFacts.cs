@@ -2,5 +2,5 @@
 
 static class PredefinedFacts
 {
-    public const string Conditions = "mylablog:conditions";
+    public const string Conditions = "mylablog:condition";
 }

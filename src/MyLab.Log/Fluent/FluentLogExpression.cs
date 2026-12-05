@@ -13,39 +13,23 @@ public record FluentLogExpression
     LogLevel Level,
     ExceptionDescription? Exception = null,
     EventId? EventId = null,
-    LogFactCollection? Facts = null,
-    ConditionCollection? Conditions = null
+    LogFactCollection? Facts = null
 )
 {
     public FluentLogExpression WithId(EventId eventId) => this with { EventId = eventId };
 
     public FluentLogExpression AndFactIs(Expression<Func<bool>> condition)
-    {
-        return condition != null
-            ? AndFactIs(ExtressionTools.ExpressionToString(condition))
-            : throw new ArgumentNullException(nameof(condition));
-    }
+        => AndFactIs(FactBuilding.CreateCondition(condition));
 
     public FluentLogExpression AndFactIs(string condition)
-    {
-        if (string.IsNullOrWhiteSpace(condition))
-            throw new ArgumentException("Value cannot be null or whitespace.", nameof(condition));
-
-        return Conditions != null 
-            ? this with { Conditions = [.. Conditions, condition] }
-            : this with { Conditions = [condition] };
-    }
+        => AndFactIs(FactBuilding.CreateCondition(condition));
 
     public FluentLogExpression AndFactIs(string name, object? value)
-    {
-        if (name == null) throw new ArgumentNullException(nameof(name));
-        
-        return AndFactIs(new LogFact(name, value));
-    }
+        => AndFactIs(FactBuilding.Create(name, value));
+    
 
     public FluentLogExpression AndConditionalFactIs(string name, object? value, Func<bool> condition)
     {
-        if (name == null) throw new ArgumentNullException(nameof(name));
         if (condition == null) throw new ArgumentNullException(nameof(condition));
         
         return condition()
@@ -54,9 +38,7 @@ public record FluentLogExpression
     }
 
     public FluentLogExpression AndDebugFactIs(string name, object? value)
-        => name == null 
-            ? throw new ArgumentNullException(nameof(name)) 
-            : AndFactIs(new LogFact(name, value, LogLevel.Debug));
+        => AndFactIs(FactBuilding.CreateDebug(name, value));
 
     public LogState Create()
     {
@@ -71,15 +53,6 @@ public record FluentLogExpression
         if (Facts is { Count: > 0 })
         {
             log.Properties.Facts.AddRange(Facts);
-        }
-
-        if (Conditions is { Count: > 0 })
-        {
-            log.Properties.Facts.Add(new LogFact
-            (
-                PredefinedFacts.Conditions,
-                Conditions.ToArray()
-            ));
         }
 
         return log;
