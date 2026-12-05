@@ -7,8 +7,8 @@ static class LogStateFormatter
 {
     public static readonly Func<LogState, Exception?, string> Func = (logState, e) =>
     {
-        if (e != null && logState.Properties?.Exception == null)
-            (logState.Properties ??= new LogStateProperties()).Exception = e;
+        if (e != null && logState.Properties.Exception == null)
+            logState.Properties.Exception = e;
 
         var logStateWriter = new LogStateStringWriter();
         var sb = new StringBuilder();

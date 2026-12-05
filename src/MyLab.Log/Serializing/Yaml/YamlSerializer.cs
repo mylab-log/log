@@ -1,9 +1,8 @@
-﻿using MyLab.Log.Core;
-using YamlDotNet.Serialization;
+﻿using YamlDotNet.Serialization;
 
 namespace MyLab.Log.Serializing.Yaml;
 
-public static class YamlLogStatePropertiesSerializer
+public static class YamlSerializer
 {
     static readonly ISerializer Serializer = new SerializerBuilder()
         .WithTypeInspector(inspector => new PropertyExceptionWrapper(inspector))
@@ -20,7 +19,7 @@ public static class YamlLogStatePropertiesSerializer
         .WithNewLine("\r\n")
         .Build();
 
-    public static string Serialize(LogStateProperties logProps)
+    public static string Serialize(object logProps)
     {
         try
         {

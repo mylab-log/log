@@ -23,7 +23,7 @@ public class SeparatedStringFactsSrializerBehavior
     public void ShouldReturnEmptyStringWhenFactsAreEmpty()
     {
         // Arrange
-        var facts = new LogFacts();
+        var facts = new LogFactCollection();
 
         // Act
         var actual = SeparatedStringFactsSrializer.Serialize(facts);
@@ -39,10 +39,10 @@ public class SeparatedStringFactsSrializerBehavior
         const int count = 7;
         const string name = "ann";
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["count"] = LogFact.CreateSimple(count),
-            ["name"] = LogFact.CreateSimple(name)
+            new LogFact("count", count),
+            new LogFact("name", name)
         };
         var expected = "count=" + count + ", name=\"" + name + "\"";
 
@@ -59,9 +59,9 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         const int count = 7;
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["count"] = LogFact.CreateSimple(count)
+            new LogFact("count", count)
         };
         var expected = "count=" + count;
 
@@ -78,9 +78,9 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         const bool enabled = true;
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["enabled"] = LogFact.CreateSimple(enabled)
+            new LogFact("enabled", enabled)
         };
         var expected = "enabled=" + enabled;
 
@@ -97,9 +97,9 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         const string name = "ann";
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["name"] = LogFact.CreateSimple(name)
+            new LogFact("name", name)
         };
         var expected = "name=\"" + name + "\"";
 
@@ -117,9 +117,9 @@ public class SeparatedStringFactsSrializerBehavior
         const string idText = "00112233-4455-6677-8899-aabbccddeeff";
 
         var id = Guid.Parse(idText);
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["id"] = LogFact.CreateSimple(id)
+            new LogFact("id", id)
         };
         var expected = "id=" + id.ToString(Formats.Guid);
 
@@ -136,9 +136,9 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         var moment = new DateTime(2024, 5, 6, 7, 8, 9, 10, DateTimeKind.Utc);
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["moment"] = LogFact.CreateSimple(moment)
+            new LogFact("moment", moment)
         };
         var expected = "moment=" + moment.ToString(Formats.DateTime);
 
@@ -155,9 +155,9 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         var moment = new DateTimeOffset(2024, 5, 6, 7, 8, 9, 10, TimeSpan.FromHours(3));
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["offset"] = LogFact.CreateSimple(moment)
+            new LogFact("offset", moment)
         };
         var expected = "offset=" + moment.ToString(Formats.DateTime);
 
@@ -174,9 +174,9 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
         var duration = new TimeSpan(1, 2, 3, 4, 5);
 
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["duration"] = LogFact.CreateSimple(duration)
+            new LogFact("duration", duration)
         };
         var expected = "duration=" + duration.ToString(Formats.TimeSpan);
 
@@ -191,9 +191,9 @@ public class SeparatedStringFactsSrializerBehavior
     public void ShouldWriteNullFactAsNull()
     {
         // Arrange
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["empty"] = LogFact.CreateSimple(null!)
+            new LogFact("empty", null)
         };
 
         // Act
@@ -207,9 +207,9 @@ public class SeparatedStringFactsSrializerBehavior
     public void ShouldWriteUnsupportedFactAsUnsupported()
     {
         // Arrange
-        var facts = new LogFacts
+        var facts = new LogFactCollection
         {
-            ["extra"] = LogFact.CreateSimple(new object())
+            new LogFact("extra", new object())
         };
 
         // Act

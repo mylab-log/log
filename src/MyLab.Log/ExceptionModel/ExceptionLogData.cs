@@ -24,24 +24,24 @@ public class ExceptionLogData
     /// </summary>
     public void AddFact(string factName, object factValue)
     {
-        LogFacts exceptionFacts;
+        LogFactCollection exceptionFacts;
 
-        if (_e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFacts entryFacts)
+        if (_e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFactCollection entryFacts)
         {
             exceptionFacts = entryFacts;
         }
         else
         {
-            exceptionFacts = new LogFacts();
+            exceptionFacts = new LogFactCollection();
             _e.Data.Add(FactsKey, exceptionFacts);
         }
 
-        exceptionFacts.AddFact(factName, LogFact.CreateSimple(factValue));
+        exceptionFacts.Add(new LogFact(factName, factValue));
     }
 
     /// <summary>Gets conditions for Exception</summary>
-    public LogFacts? GetFacts()
-        => _e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFacts entryFacts
+    public LogFactCollection? GetFacts()
+        => _e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFactCollection entryFacts
             ? entryFacts
             : null;
 }

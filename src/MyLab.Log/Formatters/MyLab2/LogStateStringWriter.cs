@@ -19,16 +19,16 @@ class LogStateStringWriter
 
         sb.Append(message);
 
-        if (MessageOnly || props == null) return;
+        if (MessageOnly || props == null || props.IsEmpty()) return;
 
         sb.AppendLine();
-        var propsYaml = YamlLogStatePropertiesSerializer.Serialize(props);
+        var propsYaml = YamlSerializer.Serialize(props.ToAnon());
         sb.Append(Shift + ShiftString(propsYaml.TrimEnd()));
     }
 
     private void PrepareLogParts(LogState logState, out string message, out LogStateProperties? props)
     {
-        if (logState.Properties?.Facts != null && TryShortFacts(logState.Properties.Facts, out var shortenFacts))
+        if (TryShortFacts(logState.Properties.Facts, out var shortenFacts))
         {
             message = ToSingleString($"{logState.Message} [{shortenFacts}]");
             props = new LogStateProperties
@@ -43,10 +43,10 @@ class LogStateStringWriter
         }
     }
 
-    static bool TryShortFacts(LogFacts facts, out string? shortenFacts)
+    static bool TryShortFacts(LogFactCollection facts, out string? shortenFacts)
     {
         var factValues = facts
-            .Select(f => f.Value.Value)
+            .Select(f => f.Value)
             .ToArray();
 
         shortenFacts = null;

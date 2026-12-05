@@ -14,14 +14,14 @@ static class SeparatedStringFactsSrializer
         type == typeof(DateTimeOffset) ||
         type == typeof(TimeSpan);
 
-    public static string Serialize(LogFacts facts)
+    public static string Serialize(LogFactCollection facts)
     {
         var sb = new StringBuilder();
 
         foreach (var fact in facts)
         {
             if(sb.Length != 0) sb.Append(", ");
-            sb.Append($"{fact.Key}={ToStringVal(fact.Value?.Value)}");
+            sb.Append($"{fact.Name}={ToStringVal(fact.Value)}");
         }
 
         return sb.ToString();

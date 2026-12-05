@@ -4,6 +4,16 @@ namespace MyLab.Log.Core;
 
 public class LogStateProperties
 {
-    public LogFacts? Facts { get; set; }
+    public LogFactCollection Facts { get; } = [];
     public ExceptionDto? Exception { get; set; }
+
+    public object ToAnon() => new
+    {
+        Exception,
+        Facts = Facts.Count != 0
+            ? Facts
+            : null
+    };
+
+    public bool IsEmpty() => Facts.Count == 0 && Exception == null;
 }

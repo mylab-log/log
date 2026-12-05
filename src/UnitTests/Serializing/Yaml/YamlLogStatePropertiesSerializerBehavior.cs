@@ -18,15 +18,11 @@ public class YamlLogStatePropertiesSerializerBehavior
         const string expected = "Facts:\r\n  item-id: 123\r\n  user-name: foo-user\r\n";
 
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["item-id"] = LogFact.CreateSimple(itemId),
-                ["user-name"] = LogFact.CreateSimple(userName)
-            });
+        properties.Facts.Add(new LogFact("item-id", itemId));
+        properties.Facts.Add(new LogFact("user-name", userName));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         // Assert
         Assert.Equal(expected, yaml);
@@ -46,7 +42,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         };
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         var hashLine = "Hash: " + dto.Hash;
         var typeLine = "Type: " + exception.GetType().FullName;
@@ -59,7 +55,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         Assert.DoesNotContain("StackTrace", yaml);
         Assert.DoesNotContain("Inner:", yaml);
         Assert.DoesNotContain("Aggregated:", yaml);
-        Assert.DoesNotContain("Facts:", yaml);
+        Assert.Contains("Facts: {}", yaml);
     }
 
     [Fact]
@@ -70,14 +66,10 @@ public class YamlLogStatePropertiesSerializerBehavior
         var momentText = moment.ToString(Formats.DateTime);
 
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["moment"] = LogFact.CreateSimple(moment)
-            });
+        properties.Facts.Add(new LogFact("moment", moment));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         var document = yaml.Replace("\r\n", "\n");
 
@@ -94,14 +86,10 @@ public class YamlLogStatePropertiesSerializerBehavior
 
         var link = new Uri(address);
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["link"] = LogFact.CreateSimple(link)
-            });
+        properties.Facts.Add(new LogFact("link", link));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         // Assert
         Assert.Contains("link: " + link, yaml);
@@ -115,14 +103,10 @@ public class YamlLogStatePropertiesSerializerBehavior
         var encoded = Convert.ToBase64String(payload);
 
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["payload"] = LogFact.CreateSimple(payload)
-            });
+        properties.Facts.Add(new LogFact("payload", payload));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         // Assert
         Assert.Contains("payload: " + encoded, yaml);
@@ -133,14 +117,10 @@ public class YamlLogStatePropertiesSerializerBehavior
     {
         // Arrange
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["empty-bin"] = LogFact.CreateSimple(Array.Empty<byte>())
-            });
+        properties.Facts.Add(new LogFact("empty-bin", Array.Empty<byte>()));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         var document = yaml.Replace("\r\n", "\n");
 
@@ -155,14 +135,10 @@ public class YamlLogStatePropertiesSerializerBehavior
         const string ticketId = "42";
 
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["ticket"] = LogFact.CreateSimple(new Ticket(ticketId))
-            });
+        properties.Facts.Add(new LogFact("ticket", new Ticket(ticketId)));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         // Assert
         Assert.Contains("ticket: ticket:" + ticketId, yaml);
@@ -174,14 +150,10 @@ public class YamlLogStatePropertiesSerializerBehavior
     {
         // Arrange
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["note"] = LogFact.CreateSimple(null!)
-            });
+        properties.Facts.Add(new LogFact("note", null));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         var document = yaml.Replace("\r\n", "\n");
 
@@ -194,14 +166,10 @@ public class YamlLogStatePropertiesSerializerBehavior
     {
         // Arrange
         var properties = new LogStateProperties();
-        (properties.Facts ??= new LogFacts()).AddFacts(
-            new Dictionary<string, LogFact>
-            {
-                ["bad"] = LogFact.CreateSimple(new BrokenYaml())
-            });
+        properties.Facts.Add(new LogFact("bad", new BrokenYaml()));
 
         // Act
-        var yaml = YamlLogStatePropertiesSerializer.Serialize(properties);
+        var yaml = YamlSerializer.Serialize(properties);
 
         // Assert
         Assert.Contains("LogSerializationError", yaml);

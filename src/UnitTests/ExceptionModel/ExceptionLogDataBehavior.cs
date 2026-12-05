@@ -1,3 +1,4 @@
+using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
 
 namespace UnitTests.ExceptionModel;
@@ -49,11 +50,11 @@ public class ExceptionLogDataBehavior
 
         // Assert
         Assert.NotNull(facts);
-        Assert.Equal(factValue, facts[factName].Value);
+        Assert.Equal(factValue, facts.SingleByName(factName).Value);
     }
 
     [Fact]
-    public void ShouldCollectValuesWhenFactNameAlreadyExists()
+    public void ShouldKeepBothFactsWhenNameAlreadyExists()
     {
         // Arrange
         const string message = "boom";
@@ -68,15 +69,12 @@ public class ExceptionLogDataBehavior
         data.AddFact(factName, secondValue);
 
         var facts = data.GetFacts();
-        var fact = facts?[factName];
-        var values = fact?.ToArray();
+        var values = facts?.WhereWithNameOrDefault(factName).Select(fact => fact.Value).ToArray();
 
         // Assert
         Assert.NotNull(facts);
-        Assert.Single(facts);
-        Assert.NotNull(fact);
-        Assert.True(fact.IsArray);
-        Assert.Equal(new object[] { firstValue, secondValue }, values);
+        Assert.Equal(2, facts.Count);
+        Assert.Equal(new object?[] { firstValue, secondValue }, values);
     }
 
     [Fact]
@@ -100,7 +98,7 @@ public class ExceptionLogDataBehavior
 
         // Assert
         Assert.NotNull(facts);
-        Assert.Equal(factValue, facts[factName].Value);
-        Assert.Equal(attempt, facts[attemptName].Value);
+        Assert.Equal(factValue, facts.SingleByName(factName).Value);
+        Assert.Equal(attempt, facts.SingleByName(attemptName).Value);
     }
 }

@@ -45,19 +45,16 @@ void WriteLog(Action<ILoggingBuilder> configure)
         exception = e;
     }
 
-    var debugFact = LogFact.CreateSimple("Debug level fact");
-    debugFact.Level = LogLevel.Debug;
-
     var logState = new LogState("This is Error!\n And second string of description")
     {
-        Properties = new LogStateProperties
+        Properties = 
         {
             Exception = exception,
-            Facts = new LogFacts
+            Facts = 
             {
-                ["item-id"] = LogFact.CreateSimple(123),
-                ["user-name"] = LogFact.CreateSimple("foo-user"),
-                ["debug-fact"] = debugFact
+                new LogFact("item-id", 123),
+                new LogFact("user-name", "foo-user"),
+                new LogFact("debug-fact", "Debug level fact", LogLevel.Debug)
             }
         }
     };

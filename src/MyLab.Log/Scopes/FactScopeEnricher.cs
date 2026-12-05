@@ -8,9 +8,9 @@ class FactScopeEnricher : IScopeEnricher
     {
         foreach (var scope in scopes)
         {
-            if (scope is LogFacts facts)
+            if (scope is LogFactCollection facts)
             {
-                ((logState.Properties ??= new LogStateProperties()).Facts ??= new LogFacts()).AddFacts(facts);
+                logState.Properties.Facts.AddRange(facts);
             }
         }
     }

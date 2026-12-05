@@ -100,10 +100,7 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 
             if (logEntry.Exception != null)
             {
-                mylabLogState.Properties = new LogStateProperties
-                {
-                    Exception = ExceptionDto.Create(logEntry.Exception)
-                };
+                mylabLogState.Properties.Exception = ExceptionDto.Create(logEntry.Exception);
             }
         }
 
@@ -127,22 +124,9 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 
     void FilterFacts(LogState logState, string category)
     {
-        var facts = logState.Properties?.Facts;
-        if (facts == null)
-            return;
-
+        var facts = logState.Properties.Facts;
         var minimumLevel = LoggerFilterLevelSelector.Select(_filterOptions.CurrentValue, category);
-        var filtered = new LogFacts();
-
-        foreach (var factPair in facts)
-        {
-            if (factPair.Value.Level == LogLevel.None || factPair.Value.Level >= minimumLevel)
-                filtered.AddFact(factPair.Key, factPair.Value);
-        }
-
-        logState.Properties!.Facts = filtered.Count == 0 ? null : filtered;
-
-        if (logState.Properties.Facts == null && logState.Properties.Exception == null)
-            logState.Properties = null;
+        
+        facts.RemoveAll(f => f.Level != LogLevel.None && f.Level < minimumLevel);
     }
 }

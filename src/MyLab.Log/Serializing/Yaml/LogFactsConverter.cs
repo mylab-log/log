@@ -9,7 +9,7 @@ class LogFactsConverter : IYamlTypeConverter
 {
     public bool Accepts(Type type)
     {
-        return type == typeof(LogFacts);
+        return type == typeof(LogFactCollection);
     }
 
     public object? ReadYaml(IParser parser, Type type, ObjectDeserializer deserializer)
@@ -20,13 +20,13 @@ class LogFactsConverter : IYamlTypeConverter
     public void WriteYaml(IEmitter emitter, object? value, Type type, ObjectSerializer serializer)
     {
         if (value == null) throw new ArgumentNullException(nameof(value));
-        var facts = (LogFacts)value;
+        var facts = (LogFactCollection)value;
 
         emitter.Emit(new MappingStart());
         foreach (var fact in facts)
         {
-            emitter.Emit(new Scalar(fact.Key));
-            serializer(fact.Value.Value);
+            emitter.Emit(new Scalar(fact.Name));
+            serializer(fact.Value);
         }
         emitter.Emit(new MappingEnd());
     }
