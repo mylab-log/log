@@ -7,6 +7,7 @@ using MyLab.Log.Formatters.MyLab2;
 WriteLog(l => l
     .AddConsole(o => o.FormatterName = MyLab2ConsoleFormatter.FormatterName)
     .AddConsoleFormatter<MyLab2ConsoleFormatter, MyLabFormatterOptions>()
+    //.AddFilter(null, LogLevel.Debug)
 );
 //WriteLog(l => l.AddSimpleConsole(o =>
 //{
@@ -44,6 +45,9 @@ void WriteLog(Action<ILoggingBuilder> configure)
         exception = e;
     }
 
+    var debugFact = LogFact.CreateSimple("Debug level fact");
+    debugFact.Level = LogLevel.Debug;
+
     var logState = new LogState("This is Error!\n And second string of description")
     {
         Properties = new LogStateProperties
@@ -52,7 +56,8 @@ void WriteLog(Action<ILoggingBuilder> configure)
             Facts = new LogFacts
             {
                 ["item-id"] = LogFact.CreateSimple(123),
-                ["user-name"] = LogFact.CreateSimple("foo-user")
+                ["user-name"] = LogFact.CreateSimple("foo-user"),
+                ["debug-fact"] = debugFact
             }
         }
     };

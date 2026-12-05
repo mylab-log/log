@@ -137,4 +137,139 @@ public partial class MyLab2ConsoleFormatterBehavior
         Assert.False(city.IsArray);
         Assert.Equal(cityValue, city.Value);
     }
+
+    [Fact]
+    public void ShouldOmitScopeFactsBelowConfiguredLoggingLevel()
+    {
+        // Arrange
+        const string message = "My message for You!";
+        const string debugName = "trace-id";
+        const string debugValue = "dbg";
+        const string warningName = "user";
+        const string warningValue = "ann";
+        const string plainName = "city";
+        const string plainValue = "rome";
+
+        var debugFact = LogFact.CreateSimple(debugValue);
+        debugFact.Level = LogLevel.Debug;
+        var warningFact = LogFact.CreateSimple(warningValue);
+        warningFact.Level = LogLevel.Warning;
+        var plainFact = LogFact.CreateSimple(plainValue);
+
+        var scopeFacts = new LogFacts();
+        scopeFacts.AddFact(debugName, debugFact);
+        scopeFacts.AddFact(warningName, warningFact);
+        scopeFacts.AddFact(plainName, plainFact);
+        LogState? captured = null;
+        var provider = CreateServices(state => captured = state, LogLevel.Warning);
+        var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
+        using var scope = logger.BeginScope(scopeFacts);
+
+        // Act
+        logger.LogWarning(message);
+
+        provider.Dispose();
+
+        var facts = captured?.Properties?.Facts;
+        var warning = facts?[warningName];
+        var plain = facts?[plainName];
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
+        Assert.NotNull(facts);
+        Assert.Equal(2, facts.Count);
+        Assert.NotNull(warning);
+        Assert.Equal(warningValue, warning.Value);
+        Assert.NotNull(plain);
+        Assert.Equal(plainValue, plain.Value);
+        Assert.DoesNotContain(facts, fact => fact.Key == debugName);
+    }
+
+    [Fact]
+    public void ShouldOmitEmbeddedFactsBelowConfiguredLoggingLevel()
+    {
+        // Arrange
+        const string message = "My message for You!";
+        const string debugName = "trace-id";
+        const string debugValue = "dbg";
+        const string errorName = "user";
+        const string errorValue = "ann";
+
+        var debugFact = LogFact.CreateSimple(debugValue);
+        debugFact.Level = LogLevel.Debug;
+        var errorFact = LogFact.CreateSimple(errorValue);
+        errorFact.Level = LogLevel.Error;
+
+        var facts = new LogFacts();
+        facts.AddFact(debugName, debugFact);
+        facts.AddFact(errorName, errorFact);
+        var logState = new LogState(message)
+        {
+            Properties = new LogStateProperties
+            {
+                Facts = facts
+            }
+        };
+        LogState? captured = null;
+        var provider = CreateServices(state => captured = state, LogLevel.Warning);
+        var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
+
+        // Act
+        logger.Log(LogLevel.Warning, 0, logState, null, (state, _) => state.Message);
+
+        provider.Dispose();
+
+        var capturedFacts = captured?.Properties?.Facts;
+        var error = capturedFacts?[errorName];
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
+        Assert.NotNull(capturedFacts);
+        Assert.Single(capturedFacts);
+        Assert.NotNull(error);
+        Assert.Equal(errorValue, error.Value);
+        Assert.DoesNotContain(capturedFacts, fact => fact.Key == debugName);
+    }
+
+    [Fact]
+    public void ShouldUseCategoryLoggingLevelWhenFilteringFacts()
+    {
+        // Arrange
+        const string message = "My message for You!";
+        const string factName = "details";
+        const string factValue = "payload";
+
+        var detail = LogFact.CreateSimple(factValue);
+        detail.Level = LogLevel.Debug;
+
+        var scopeFacts = new LogFacts();
+        scopeFacts.AddFact(factName, detail);
+        LogState? captured = null;
+        var category = typeof(MyLab2ConsoleFormatterBehavior).FullName!;
+        var provider = CreateServices(
+            state => captured = state,
+            LogLevel.Warning,
+            logging => logging.AddFilter(category, LogLevel.Debug));
+        var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
+        using var scope = logger.BeginScope(scopeFacts);
+
+        // Act
+        logger.LogDebug(message);
+
+        provider.Dispose();
+
+        var facts = captured?.Properties?.Facts;
+        var capturedDetail = facts?[factName];
+
+        // Assert
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
+        Assert.NotNull(facts);
+        Assert.Single(facts);
+        Assert.NotNull(capturedDetail);
+        Assert.Equal(factValue, capturedDetail.Value);
+        Assert.Equal(LogLevel.Debug, capturedDetail.Level);
+    }
 }

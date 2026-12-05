@@ -10,12 +10,23 @@ namespace UnitTests.Formatters.MyLab2;
 
 public partial class MyLab2ConsoleFormatterBehavior(ITestOutputHelper output)
 {
-    ServiceProvider CreateServices(Action<LogState> handler)
+    ServiceProvider CreateServices(
+        Action<LogState> handler,
+        LogLevel? minimumLevel = null,
+        Action<ILoggingBuilder>? configureLogging = null)
     {
         var services = new ServiceCollection();
-        services.AddLogging(c => c
-            .AddMyLabConsole()
-            .AddXUnit(output));
+        services.AddLogging(logging =>
+        {
+            logging
+                .AddMyLabConsole()
+                .AddXUnit(output);
+
+            if (minimumLevel.HasValue)
+                logging.SetMinimumLevel(minimumLevel.Value);
+
+            configureLogging?.Invoke(logging);
+        });
         services.Configure<MyLabFormatterOptions>(options =>
         {
             options.DebugLogStateHandler = handler;

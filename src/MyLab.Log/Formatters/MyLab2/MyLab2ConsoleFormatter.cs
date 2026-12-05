@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
+using MyLab.Log.Logging;
 using System.Text;
 using MyLab.Log.Scopes;
 
@@ -23,15 +24,19 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 
     readonly ColoredLogLevelSource _coloredLogLevelSource;
 
+    readonly IOptionsMonitor<LoggerFilterOptions> _filterOptions;
+
     public MyLab2ConsoleFormatter
         (
             IOptions<ConsoleFormatterOptions> consoleOptions,
             IOptions<SimpleConsoleFormatterOptions> simpleConsoleOptions,
-            IOptions<MyLabFormatterOptions> mylabOptions
+            IOptions<MyLabFormatterOptions> mylabOptions,
+            IOptionsMonitor<LoggerFilterOptions> filterOptions
         ) : base(FormatterName)
     {
         _options = mylabOptions.Value.JoinConsoleFormatterOptions(consoleOptions.Value, simpleConsoleOptions.Value);
         _coloredLogLevelSource = new ColoredLogLevelSource(_options);
+        _filterOptions = filterOptions;
     }
 
     public override void Write<TState>(in LogEntry<TState> logEntry, IExternalScopeProvider? scopeProvider, TextWriter textWriter)
@@ -44,6 +49,8 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 
         if(scopeProvider != null)
             EnrichLogState(mylabLogState, scopeProvider);
+
+        FilterFacts(mylabLogState, logEntry.Category);
         
         WriteEntry(mylabLogState, msgBuilder);
 
@@ -116,5 +123,26 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
         {
             scopeEnricher.Enrich(scopes, logState);
         }
+    }
+
+    void FilterFacts(LogState logState, string category)
+    {
+        var facts = logState.Properties?.Facts;
+        if (facts == null)
+            return;
+
+        var minimumLevel = LoggerFilterLevelSelector.Select(_filterOptions.CurrentValue, category);
+        var filtered = new LogFacts();
+
+        foreach (var factPair in facts)
+        {
+            if (factPair.Value.Level == LogLevel.None || factPair.Value.Level >= minimumLevel)
+                filtered.AddFact(factPair.Key, factPair.Value);
+        }
+
+        logState.Properties!.Facts = filtered.Count == 0 ? null : filtered;
+
+        if (logState.Properties.Facts == null && logState.Properties.Exception == null)
+            logState.Properties = null;
     }
 }
