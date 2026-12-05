@@ -10,7 +10,7 @@ namespace MyLab.Log.ExceptionModel
     /// <summary>
     /// Exception log model
     /// </summary>
-    public class ExceptionDto : IYamlConvertible
+    public class ExceptionDescription : IYamlConvertible
     {
         /// <summary>
         /// Message
@@ -38,19 +38,19 @@ namespace MyLab.Log.ExceptionModel
         /// <summary>
         /// Array of aggregated exceptions when origin exception is <see cref="AggregateException"/>
         /// </summary>
-        public ExceptionDto[]? Aggregated { get; set; }
+        public ExceptionDescription[]? Aggregated { get; set; }
         /// <summary>
         /// Inner exception
         /// </summary>
-        public ExceptionDto? Inner { get; set; }
+        public ExceptionDescription? Inner { get; set; }
 
         /// <summary>
-        /// Creates <see cref="ExceptionDto"/> from <see cref="Exception"/>
+        /// Creates <see cref="ExceptionDescription"/> from <see cref="Exception"/>
         /// </summary>
-        public static ExceptionDto Create(Exception e)
+        public static ExceptionDescription Create(Exception e)
         {
             if (e == null) throw new ArgumentNullException(nameof(e));
-            var dto = new ExceptionDto
+            var dto = new ExceptionDescription
             {
                 Message = e.Message,
                 StackTrace = e.StackTrace,
@@ -74,23 +74,23 @@ namespace MyLab.Log.ExceptionModel
         }
 
         /// <summary>
-        /// Implicit operator for casting an <see cref="Exception"/> into <see cref="ExceptionDto"/>
+        /// Implicit operator for casting an <see cref="Exception"/> into <see cref="ExceptionDescription"/>
         /// </summary>
         /// <param name="e"></param>
-        public static implicit operator ExceptionDto?(Exception? e)
+        public static implicit operator ExceptionDescription?(Exception? e)
         {
             if (e == null) return null;
             return Create(e);
         }
 
-        private static string CalcHash(ExceptionDto dto)
+        private static string CalcHash(ExceptionDescription description)
         {
-            var traceDataBuilder = new StringBuilder(NormalizeMessage(dto.Message));
+            var traceDataBuilder = new StringBuilder(NormalizeMessage(description.Message));
 
-            if (dto.Type != null) traceDataBuilder.AppendLine(dto.Type);
-            if (dto.StackTrace != null)
+            if (description.Type != null) traceDataBuilder.AppendLine(description.Type);
+            if (description.StackTrace != null)
             {
-                var normStackTrace = string.Join("", dto.StackTrace.Split('\n').Select(s =>
+                var normStackTrace = string.Join("", description.StackTrace.Split('\n').Select(s =>
                 {
                     var tmp = s.Trim();
                     int lineMarkerPos = tmp.LastIndexOf(":line", StringComparison.InvariantCulture);
@@ -103,13 +103,13 @@ namespace MyLab.Log.ExceptionModel
                 traceDataBuilder.AppendLine(normStackTrace);
             }
 
-            if (dto.Aggregated != null)
+            if (description.Aggregated != null)
             {
-                string aggregatedTraces = string.Join(" ", dto.Aggregated.Select(e => e.Hash).Where(t => t != null));
+                string aggregatedTraces = string.Join(" ", description.Aggregated.Select(e => e.Hash).Where(t => t != null));
                 traceDataBuilder.AppendLine(aggregatedTraces);
             }
 
-            if (dto.Inner != null) traceDataBuilder.AppendLine(dto.Inner.Hash);
+            if (description.Inner != null) traceDataBuilder.AppendLine(description.Inner.Hash);
 
             var bin = Encoding.UTF8.GetBytes(traceDataBuilder.ToString());
             var md5 = MD5.Create();

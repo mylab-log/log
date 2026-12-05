@@ -5,7 +5,7 @@ namespace MyLab.Log.Core;
 public class LogStateProperties
 {
     public LogFactCollection Facts { get; } = [];
-    public ExceptionDto? Exception { get; set; }
+    public ExceptionDescription? Exception { get; set; }
 
     public object ToAnon() => new
     {

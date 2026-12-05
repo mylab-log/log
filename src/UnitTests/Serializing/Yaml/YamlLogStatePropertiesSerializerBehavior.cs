@@ -35,7 +35,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         const string message = "disk offline";
 
         var exception = new InvalidOperationException(message);
-        var dto = ExceptionDto.Create(exception);
+        var dto = ExceptionDescription.Create(exception);
         var properties = new LogStateProperties
         {
             Exception = dto

@@ -100,7 +100,7 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
 
             if (logEntry.Exception != null)
             {
-                mylabLogState.Properties.Exception = ExceptionDto.Create(logEntry.Exception);
+                mylabLogState.Properties.Exception = ExceptionDescription.Create(logEntry.Exception);
             }
         }
 

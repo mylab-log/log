@@ -13,7 +13,7 @@ public class ExceptionDtoBehavior
         var exception = TestTools.Capture(() => throw new InvalidOperationException(message));
 
         // Act
-        var dto = ExceptionDto.Create(exception);
+        var dto = ExceptionDescription.Create(exception);
 
         // Assert
         Assert.Equal(message, dto.Message);
@@ -36,7 +36,7 @@ public class ExceptionDtoBehavior
         var exception = TestTools.Capture(() => throw new InvalidOperationException(outerMessage, inner));
 
         // Act
-        var dto = ExceptionDto.Create(exception);
+        var dto = ExceptionDescription.Create(exception);
 
         var innerDto = dto.Inner;
 
@@ -65,7 +65,7 @@ public class ExceptionDtoBehavior
         var exception = (AggregateException)TestTools.Capture(() => throw new AggregateException(first, second));
 
         // Act
-        var dto = ExceptionDto.Create(exception);
+        var dto = ExceptionDescription.Create(exception);
 
         var aggregated = dto.Aggregated;
         var inner = dto.Inner;
@@ -100,7 +100,7 @@ public class ExceptionDtoBehavior
         var exception = new ExceptionWithStackTrace(message, stackTrace);
 
         // Act
-        var dto = ExceptionDto.Create(exception);
+        var dto = ExceptionDescription.Create(exception);
 
         // Assert
         Assert.Equal(message, dto.Message);
@@ -122,8 +122,8 @@ public class ExceptionDtoBehavior
         var second = new ExceptionWithStackTrace(message, line250);
 
         // Act
-        var firstHash = ExceptionDto.Create(first).Hash;
-        var secondHash = ExceptionDto.Create(second).Hash;
+        var firstHash = ExceptionDescription.Create(first).Hash;
+        var secondHash = ExceptionDescription.Create(second).Hash;
 
         // Assert
         Assert.Equal(firstHash, secondHash);
@@ -141,8 +141,8 @@ public class ExceptionDtoBehavior
         var fortyEight = new ExceptionWithStackTrace(fortyEightAttempts, stackTrace);
 
         // Act
-        var threeHash = ExceptionDto.Create(three).Hash;
-        var fortyEightHash = ExceptionDto.Create(fortyEight).Hash;
+        var threeHash = ExceptionDescription.Create(three).Hash;
+        var fortyEightHash = ExceptionDescription.Create(fortyEight).Hash;
 
         // Assert
         Assert.Equal(threeHash, fortyEightHash);
@@ -160,8 +160,8 @@ public class ExceptionDtoBehavior
         var bobException = new ExceptionWithStackTrace(bob, stackTrace);
 
         // Act
-        var annHash = ExceptionDto.Create(annException).Hash;
-        var bobHash = ExceptionDto.Create(bobException).Hash;
+        var annHash = ExceptionDescription.Create(annException).Hash;
+        var bobHash = ExceptionDescription.Create(bobException).Hash;
 
         // Assert
         Assert.Equal(annHash, bobHash);
@@ -179,8 +179,8 @@ public class ExceptionDtoBehavior
         var bobException = new ExceptionWithStackTrace(bob, stackTrace);
 
         // Act
-        var annHash = ExceptionDto.Create(annException).Hash;
-        var bobHash = ExceptionDto.Create(bobException).Hash;
+        var annHash = ExceptionDescription.Create(annException).Hash;
+        var bobHash = ExceptionDescription.Create(bobException).Hash;
 
         // Assert
         Assert.Equal(annHash, bobHash);
@@ -198,8 +198,8 @@ public class ExceptionDtoBehavior
         var stop = new ExceptionWithStackTrace(message, stopFrame);
 
         // Act
-        var runHash = ExceptionDto.Create(run).Hash;
-        var stopHash = ExceptionDto.Create(stop).Hash;
+        var runHash = ExceptionDescription.Create(run).Hash;
+        var stopHash = ExceptionDescription.Create(stop).Hash;
 
         // Assert
         Assert.NotEqual(runHash, stopHash);
@@ -217,8 +217,8 @@ public class ExceptionDtoBehavior
         var passedException = new ExceptionWithStackTrace(passed, stackTrace);
 
         // Act
-        var failedHash = ExceptionDto.Create(failedException).Hash;
-        var passedHash = ExceptionDto.Create(passedException).Hash;
+        var failedHash = ExceptionDescription.Create(failedException).Hash;
+        var passedHash = ExceptionDescription.Create(passedException).Hash;
 
         // Assert
         Assert.NotEqual(failedHash, passedHash);
@@ -235,8 +235,8 @@ public class ExceptionDtoBehavior
         var same = new InvalidOperationException(outerMessage, new ArgumentException(innerMessage));
 
         // Act
-        var leftHash = ExceptionDto.Create(left).Hash;
-        var sameHash = ExceptionDto.Create(same).Hash;
+        var leftHash = ExceptionDescription.Create(left).Hash;
+        var sameHash = ExceptionDescription.Create(same).Hash;
 
         // Assert
         Assert.Equal(leftHash, sameHash);
@@ -254,8 +254,8 @@ public class ExceptionDtoBehavior
         var right = new InvalidOperationException(outerMessage, new ArgumentException(rightMessage));
 
         // Act
-        var leftHash = ExceptionDto.Create(left).Hash;
-        var rightHash = ExceptionDto.Create(right).Hash;
+        var leftHash = ExceptionDescription.Create(left).Hash;
+        var rightHash = ExceptionDescription.Create(right).Hash;
 
         // Assert
         Assert.NotEqual(leftHash, rightHash);
@@ -276,8 +276,8 @@ public class ExceptionDtoBehavior
             new ArgumentException(detailMessage));
 
         // Act
-        var leftHash = ExceptionDto.Create(left).Hash;
-        var sameHash = ExceptionDto.Create(same).Hash;
+        var leftHash = ExceptionDescription.Create(left).Hash;
+        var sameHash = ExceptionDescription.Create(same).Hash;
 
         // Assert
         Assert.Equal(leftHash, sameHash);
@@ -299,8 +299,8 @@ public class ExceptionDtoBehavior
             new ArgumentException(rightMessage));
 
         // Act
-        var leftHash = ExceptionDto.Create(left).Hash;
-        var rightHash = ExceptionDto.Create(right).Hash;
+        var leftHash = ExceptionDescription.Create(left).Hash;
+        var rightHash = ExceptionDescription.Create(right).Hash;
 
         // Assert
         Assert.NotEqual(leftHash, rightHash);
