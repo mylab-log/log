@@ -66,7 +66,7 @@ namespace MyLab.Log.ExceptionModel
             var eLogData = new ExceptionLogData(e);
             var exceptionFacts = eLogData.GetFacts();
             if (exceptionFacts != null)
-                dto.Facts = new LogFactCollection(exceptionFacts);
+                dto.Facts = [.. exceptionFacts];
 
             dto.Hash = CalcHash(dto);
 

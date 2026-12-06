@@ -1,8 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
+using MyLab.Log.Core;
 
 namespace MyLab.Log.Fluent;
 
-class FluentLogger(ILogger logger) : IFluentLogger
+partial class FluentLogger(ILogger logger) : IFluentLogger
 {
     public FluentLogExpression Debug(string message) => new (logger, message, LogLevel.Debug);
 
@@ -16,6 +17,29 @@ class FluentLogger(ILogger logger) : IFluentLogger
 
     public FluentLogExpression Error(Exception reasonException)
         => new(logger, reasonException.Message, LogLevel.Error, reasonException);
+
+    public FluentScopeExpression Scope() => new (logger);
+
+    public IDisposable BeginScope(string factName, object? factValue)
+        => BeginScope(new LogFact(factName, factValue));
+
+    public IDisposable BeginScope(LogFact fact, params LogFact[] facts)
+        => new FluentScopeExpression(logger, [.. facts, fact])
+            .Begin();
+
+    public LogFactCollection GetCurrentScope()
+    {
+        if (_scopeProvider == null)
+            throw new InvalidOperationException("Scope provider is not available");
+
+        var scopeFacts = new LogFactCollection();
+        _scopeProvider.ForEachScope((scope, state) =>
+        {
+            if(scope is LogFactCollection fColl) state.AddRange(fColl);
+        }, scopeFacts);
+
+        return scopeFacts;
+    }
 }
 
 class FluentLogger<TCat>(ILogger<TCat> logger) : FluentLogger(logger);

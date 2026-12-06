@@ -4,7 +4,7 @@ using MyLab.Log.Fluent;
 
 namespace UnitTests.Fluent;
 
-public class FluentLoggerBehavior
+public partial class FluentLoggerBehavior
 {
     readonly ILogger _mockLogger = new Mock<ILogger>().Object;
 
@@ -26,7 +26,6 @@ public class FluentLoggerBehavior
         Assert.Null(expression.Exception);
         Assert.Null(expression.EventId);
         Assert.Null(expression.Facts);
-        Assert.Null(expression.Conditions);
     }
 
     [Fact]
