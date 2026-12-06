@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
 
@@ -100,5 +101,30 @@ public class ExceptionLogDataBehavior
         Assert.NotNull(facts);
         Assert.Equal(factValue, facts.SingleByName(factName).Value);
         Assert.Equal(attempt, facts.SingleByName(attemptName).Value);
+    }
+
+    [Fact]
+    public void ShouldStoreAddedFactRange()
+    {
+        // Arrange
+        const string message = "boom";
+        const string userName = "user";
+        const string userValue = "ann";
+        const string cityName = "city";
+        const string cityValue = "rome";
+
+        var user = new LogFact(userName, userValue, LogLevel.Warning);
+        var city = new LogFact(cityName, cityValue, LogLevel.Debug);
+        var exception = new InvalidOperationException(message);
+        var data = new ExceptionLogData(exception);
+
+        // Act
+        data.AddFactRange(new[] { user, city });
+
+        var facts = new ExceptionLogData(exception).GetFacts()?.ToArray();
+
+        // Assert
+        Assert.NotNull(facts);
+        Assert.Equal(new[] { user, city }, facts);
     }
 }

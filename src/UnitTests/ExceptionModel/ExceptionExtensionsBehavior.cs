@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.Extensions.Logging;
+using Moq;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
 using MyLab.Log.Fluent;
@@ -346,5 +347,41 @@ public class ExceptionExtensionsBehavior
         var argumentError = Assert.IsAssignableFrom<ArgumentException>(error);
         Assert.Equal("name", argumentError.ParamName);
         Assert.Null(facts);
+    }
+
+    [Fact]
+    public void ShouldCopyFactsFromCurrentScope()
+    {
+        // Arrange
+        const string message = "boom";
+        const string userName = "user";
+        const string userValue = "ann";
+        const string cityName = "city";
+        const string cityValue = "rome";
+
+        var scope = new LogFactCollection
+        {
+            new LogFact(userName, userValue, LogLevel.Warning),
+            new LogFact(cityName, cityValue, LogLevel.Debug)
+        };
+        var fluent = new Mock<IFluentLogger>();
+        fluent.Setup(logger => logger.GetCurrentScope()).Returns(scope);
+        var exception = new InvalidOperationException(message);
+
+        // Act
+        var returned = exception.AndScopedFacts(fluent.Object);
+
+        var facts = new ExceptionLogData(exception).GetFacts()?.ToArray();
+
+        // Assert
+        Assert.Same(exception, returned);
+        Assert.NotNull(facts);
+        Assert.Equal(
+            new[]
+            {
+                new LogFact(userName, userValue, LogLevel.Warning),
+                new LogFact(cityName, cityValue, LogLevel.Debug)
+            },
+            facts);
     }
 }

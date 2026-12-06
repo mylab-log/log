@@ -1,5 +1,6 @@
 ﻿using MyLab.Log.Core;
 using System.Linq.Expressions;
+using MyLab.Log.Fluent;
 
 namespace MyLab.Log.ExceptionModel;
 
@@ -49,6 +50,16 @@ public static class ExceptionExtensions
         var logData = new ExceptionLogData(exception);
 
         logData.AddFact(FactBuilding.CreateDebug(name, value));
+
+        return exception;
+    }
+
+    public static Exception AndScopedFacts(this Exception exception, IFluentLogger fluentLogger)
+    {
+        var logData = new ExceptionLogData(exception);
+
+        var scopedFacts = fluentLogger.GetCurrentScope();
+        logData.AddFactRange(scopedFacts);
 
         return exception;
     }

@@ -23,6 +23,21 @@ public class ExceptionLogData
     /// Adds log fact into exception 
     /// </summary>
     public void AddFact(LogFact fact)
+        => GetOrCreateLogCollection().Add(fact);
+
+    /// <summary>
+    /// Adds log fact into exception 
+    /// </summary>
+    public void AddFactRange(IEnumerable<LogFact> facts)
+        => GetOrCreateLogCollection().AddRange(facts);
+
+    /// <summary>Gets conditions for Exception</summary>
+    public LogFactCollection? GetFacts()
+        => _e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFactCollection entryFacts
+            ? entryFacts
+            : null;
+
+    LogFactCollection GetOrCreateLogCollection()
     {
         LogFactCollection exceptionFacts;
 
@@ -36,12 +51,6 @@ public class ExceptionLogData
             _e.Data.Add(FactsKey, exceptionFacts);
         }
 
-        exceptionFacts.Add(fact);
+        return exceptionFacts;
     }
-
-    /// <summary>Gets conditions for Exception</summary>
-    public LogFactCollection? GetFacts()
-        => _e.Data.Contains(FactsKey) && _e.Data[FactsKey] is LogFactCollection entryFacts
-            ? entryFacts
-            : null;
 }
