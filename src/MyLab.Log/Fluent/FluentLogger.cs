@@ -3,8 +3,10 @@ using MyLab.Log.Core;
 
 namespace MyLab.Log.Fluent;
 
-partial class FluentLogger(ILogger logger) : IFluentLogger
+class FluentLogger(ILogger logger, IScopeProviderAccessor scopeProviderAccessor) : IFluentLogger
 {
+    public ILogger UnderlineLogger => logger;
+
     public FluentLogExpression Debug(string message) => new (logger, message, LogLevel.Debug);
 
     public FluentLogExpression Action(string message) => new(logger, message, LogLevel.Information);
@@ -24,16 +26,17 @@ partial class FluentLogger(ILogger logger) : IFluentLogger
         => BeginScope(new LogFact(factName, factValue));
 
     public IDisposable BeginScope(LogFact fact, params LogFact[] facts)
-        => new FluentScopeExpression(logger, [.. facts, fact])
+        => new FluentScopeExpression(logger, [fact, .. facts])
             .Begin();
 
     public LogFactCollection GetCurrentScope()
     {
-        if (_scopeProvider == null)
+        var sp = scopeProviderAccessor.ScopeProvider;
+        if (sp == null)
             throw new InvalidOperationException("Scope provider is not available");
 
         var scopeFacts = new LogFactCollection();
-        _scopeProvider.ForEachScope((scope, state) =>
+        sp.ForEachScope((scope, state) =>
         {
             if(scope is LogFactCollection fColl) state.AddRange(fColl);
         }, scopeFacts);
@@ -42,4 +45,5 @@ partial class FluentLogger(ILogger logger) : IFluentLogger
     }
 }
 
-class FluentLogger<TCat>(ILogger<TCat> logger) : FluentLogger(logger);
+class FluentLogger<TCat>(ILogger<TCat> logger, IScopeProviderAccessor scopeProviderAccessor) 
+    : FluentLogger(logger, scopeProviderAccessor), IFluentLogger<TCat>;

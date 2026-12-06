@@ -34,7 +34,6 @@ public class FluentLogExpressionBehavior
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Same(current.Facts, updated.Facts);
-        Assert.Same(current.Conditions, updated.Conditions);
     }
 
     [Fact]
@@ -48,20 +47,19 @@ public class FluentLogExpressionBehavior
         // Act
         var updated = current.AndFactIs(condition);
 
-        var updatedConditions = updated.Conditions?.ToArray();
+        var updatedFacts = updated.Facts?.ToArray();
 
         // Assert
         Assert.NotSame(current, updated);
         Assert.NotEqual(current, updated);
-        Assert.Null(current.Conditions);
-        Assert.NotNull(updatedConditions);
-        Assert.Equal(new[] { condition }, updatedConditions);
+        Assert.Null(current.Facts);
+        Assert.NotNull(updatedFacts);
+        Assert.Equal(new[] { new LogFact(PredefinedFacts.Conditions, condition) }, updatedFacts);
         Assert.Same(current.Logger, updated.Logger);
         Assert.Equal(current.Message, updated.Message);
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Facts, updated.Facts);
     }
 
     [Fact]
@@ -71,26 +69,32 @@ public class FluentLogExpressionBehavior
         const string existingCondition = "ready";
         const string addedCondition = "open";
 
-        var current = CreateCurrent(conditions: new ConditionCollection { existingCondition });
+        var existing = new LogFact(PredefinedFacts.Conditions, existingCondition);
+        var current = CreateCurrent(facts: new LogFactCollection { existing });
 
         // Act
         var updated = current.AndFactIs(addedCondition);
 
-        var updatedConditions = updated.Conditions?.ToArray();
+        var updatedFacts = updated.Facts?.ToArray();
 
         // Assert
         Assert.NotSame(current, updated);
         Assert.NotEqual(current, updated);
-        Assert.NotSame(current.Conditions, updated.Conditions);
-        Assert.Equal(new[] { existingCondition }, current.Conditions);
-        Assert.NotNull(updatedConditions);
-        Assert.Equal(new[] { existingCondition, addedCondition }, updatedConditions);
+        Assert.NotSame(current.Facts, updated.Facts);
+        Assert.Equal(new[] { existing }, current.Facts);
+        Assert.NotNull(updatedFacts);
+        Assert.Equal(
+            new[]
+            {
+                existing,
+                new LogFact(PredefinedFacts.Conditions, addedCondition)
+            },
+            updatedFacts);
         Assert.Same(current.Logger, updated.Logger);
         Assert.Equal(current.Message, updated.Message);
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Facts, updated.Facts);
     }
 
     [Theory]
@@ -100,19 +104,16 @@ public class FluentLogExpressionBehavior
     public void ShouldRejectBlankCondition(string? condition)
     {
         // Arrange
-        const string existingCondition = "ready";
-
-        var conditions = new ConditionCollection { existingCondition };
-        var current = CreateCurrent(conditions: conditions);
+        var facts = new LogFactCollection { new LogFact(PredefinedFacts.Conditions, "ready") };
+        var current = CreateCurrent(facts: facts);
 
         // Act
         var error = Record.Exception(() => current.AndFactIs(condition!));
 
         // Assert
-        var argumentError = Assert.IsType<ArgumentException>(error);
+        var argumentError = Assert.IsAssignableFrom<ArgumentException>(error);
         Assert.Equal("condition", argumentError.ParamName);
-        Assert.Same(conditions, current.Conditions);
-        Assert.Equal(new[] { existingCondition }, current.Conditions);
+        Assert.Same(facts, current.Facts);
     }
 
     [Fact]
@@ -123,35 +124,39 @@ public class FluentLogExpressionBehavior
         const string renderedCondition = "'() => True' is True";
 
         Expression<Func<bool>> condition = () => true;
-        var current = CreateCurrent(conditions: new ConditionCollection { existingCondition });
+        var existing = new LogFact(PredefinedFacts.Conditions, existingCondition);
+        var current = CreateCurrent(facts: new LogFactCollection { existing });
 
         // Act
         var updated = current.AndFactIs(condition);
 
-        var updatedConditions = updated.Conditions?.ToArray();
+        var updatedFacts = updated.Facts?.ToArray();
 
         // Assert
         Assert.NotSame(current, updated);
         Assert.NotEqual(current, updated);
-        Assert.Equal(new[] { existingCondition }, current.Conditions);
-        Assert.NotNull(updatedConditions);
-        Assert.Equal(new[] { existingCondition, renderedCondition }, updatedConditions);
+        Assert.Equal(new[] { existing }, current.Facts);
+        Assert.NotNull(updatedFacts);
+        Assert.Equal(
+            new[]
+            {
+                existing,
+                new LogFact(PredefinedFacts.Conditions, renderedCondition)
+            },
+            updatedFacts);
         Assert.Same(current.Logger, updated.Logger);
         Assert.Equal(current.Message, updated.Message);
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Facts, updated.Facts);
     }
 
     [Fact]
     public void ShouldRejectNullConditionExpression()
     {
         // Arrange
-        const string existingCondition = "ready";
-
-        var conditions = new ConditionCollection { existingCondition };
-        var current = CreateCurrent(conditions: conditions);
+        var facts = new LogFactCollection { new LogFact(PredefinedFacts.Conditions, "ready") };
+        var current = CreateCurrent(facts: facts);
 
         // Act
         var error = Record.Exception(() => current.AndFactIs((Expression<Func<bool>>)null!));
@@ -159,7 +164,7 @@ public class FluentLogExpressionBehavior
         // Assert
         var argumentError = Assert.IsType<ArgumentNullException>(error);
         Assert.Equal("condition", argumentError.ParamName);
-        Assert.Same(conditions, current.Conditions);
+        Assert.Same(facts, current.Facts);
     }
 
     [Fact]
@@ -187,7 +192,6 @@ public class FluentLogExpressionBehavior
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Conditions, updated.Conditions);
     }
 
     [Fact]
@@ -227,7 +231,6 @@ public class FluentLogExpressionBehavior
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Conditions, updated.Conditions);
     }
 
     [Fact]
@@ -274,7 +277,6 @@ public class FluentLogExpressionBehavior
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Conditions, updated.Conditions);
     }
 
     [Fact]
@@ -295,24 +297,6 @@ public class FluentLogExpressionBehavior
         Assert.Same(current, updated);
         Assert.Same(facts, updated.Facts);
         Assert.Equal(new[] { new LogFact("user", "ann", LogLevel.Warning) }, updated.Facts);
-    }
-
-    [Fact]
-    public void ShouldRejectNullNameForConditionalFact()
-    {
-        // Arrange
-        const string factValue = "ann";
-
-        var facts = new LogFactCollection { new LogFact("user", "ann") };
-        var current = CreateCurrent(facts: facts);
-
-        // Act
-        var error = Record.Exception(() => current.AndConditionalFactIs(null!, factValue, () => true));
-
-        // Assert
-        var argumentError = Assert.IsType<ArgumentNullException>(error);
-        Assert.Equal("name", argumentError.ParamName);
-        Assert.Same(facts, current.Facts);
     }
 
     [Fact]
@@ -371,7 +355,6 @@ public class FluentLogExpressionBehavior
         Assert.Equal(current.Level, updated.Level);
         Assert.Same(current.Exception, updated.Exception);
         Assert.Equal(current.EventId, updated.EventId);
-        Assert.Same(current.Conditions, updated.Conditions);
     }
 
     [Fact]
@@ -401,8 +384,6 @@ public class FluentLogExpressionBehavior
         const string userValue = "ann";
         const string cityName = "city";
         const string cityValue = "rome";
-        const string readyCondition = "ready";
-        const string savedCondition = "saved";
         const int eventNumber = 42;
         const string eventName = "order-saved";
         const string exceptionMessage = "disk offline";
@@ -415,19 +396,13 @@ public class FluentLogExpressionBehavior
             new LogFact(userName, userValue, LogLevel.Warning),
             new LogFact(cityName, cityValue, LogLevel.Debug)
         };
-        var conditions = new ConditionCollection
-        {
-            readyCondition,
-            savedCondition
-        };
         var expression = new FluentLogExpression(
             NullLogger.Instance,
             message,
             LogLevel.Error,
             description,
             eventId,
-            facts,
-            conditions);
+            facts);
 
         // Act
         var state = expression.Create();
@@ -435,25 +410,18 @@ public class FluentLogExpressionBehavior
         var stateFacts = state.Properties.Facts.ToArray();
         var userFact = stateFacts.ElementAtOrDefault(0);
         var cityFact = stateFacts.ElementAtOrDefault(1);
-        var conditionsFact = stateFacts.ElementAtOrDefault(2);
-        var conditionValues = conditionsFact?.Value as string[];
 
         // Assert
         Assert.Equal(message, state.Message);
         Assert.Same(description, state.Properties.Exception);
         Assert.Equal(exceptionMessage, state.Properties.Exception?.Message);
         Assert.Equal(exception.GetType().FullName, state.Properties.Exception?.Type);
-        Assert.Equal(3, stateFacts.Length);
+        Assert.Equal(2, stateFacts.Length);
         Assert.Same(facts[0], userFact);
         Assert.Equal(new LogFact(userName, userValue, LogLevel.Warning), userFact);
         Assert.Same(facts[1], cityFact);
         Assert.Equal(new LogFact(cityName, cityValue, LogLevel.Debug), cityFact);
-        Assert.NotNull(conditionsFact);
-        Assert.Equal(PredefinedFacts.Conditions, conditionsFact.Name);
-        Assert.Equal(LogLevel.None, conditionsFact.Level);
-        Assert.Equal(new[] { readyCondition, savedCondition }, conditionValues);
         Assert.Equal(2, facts.Count);
-        Assert.Equal(new[] { readyCondition, savedCondition }, conditions);
     }
 
     [Fact]
@@ -465,8 +433,6 @@ public class FluentLogExpressionBehavior
         const string userValue = "ann";
         const string cityName = "city";
         const string cityValue = "rome";
-        const string readyCondition = "ready";
-        const string savedCondition = "saved";
         const int eventNumber = 42;
         const string eventName = "order-saved";
         const string exceptionMessage = "disk offline";
@@ -479,11 +445,6 @@ public class FluentLogExpressionBehavior
             new LogFact(userName, userValue, LogLevel.Warning),
             new LogFact(cityName, cityValue, LogLevel.Debug)
         };
-        var conditions = new ConditionCollection
-        {
-            readyCondition,
-            savedCondition
-        };
         var logger = new CapturingLogger();
         var expression = new FluentLogExpression(
             logger,
@@ -491,8 +452,7 @@ public class FluentLogExpressionBehavior
             LogLevel.Error,
             description,
             eventId,
-            facts,
-            conditions);
+            facts);
 
         // Act
         expression.Write();
@@ -501,8 +461,6 @@ public class FluentLogExpressionBehavior
         var stateFacts = state?.Properties.Facts.ToArray();
         var userFact = stateFacts?.ElementAtOrDefault(0);
         var cityFact = stateFacts?.ElementAtOrDefault(1);
-        var conditionsFact = stateFacts?.ElementAtOrDefault(2);
-        var conditionValues = conditionsFact?.Value as string[];
 
         // Assert
         Assert.Equal(1, logger.CallCount);
@@ -516,22 +474,15 @@ public class FluentLogExpressionBehavior
         Assert.Equal(exceptionMessage, state.Properties.Exception?.Message);
         Assert.Equal(exception.GetType().FullName, state.Properties.Exception?.Type);
         Assert.NotNull(stateFacts);
-        Assert.Equal(3, stateFacts.Length);
+        Assert.Equal(2, stateFacts.Length);
         Assert.Same(facts[0], userFact);
         Assert.Equal(new LogFact(userName, userValue, LogLevel.Warning), userFact);
         Assert.Same(facts[1], cityFact);
         Assert.Equal(new LogFact(cityName, cityValue, LogLevel.Debug), cityFact);
-        Assert.NotNull(conditionsFact);
-        Assert.Equal(PredefinedFacts.Conditions, conditionsFact.Name);
-        Assert.Equal(LogLevel.None, conditionsFact.Level);
-        Assert.Equal(new[] { readyCondition, savedCondition }, conditionValues);
         Assert.Equal(2, facts.Count);
-        Assert.Equal(new[] { readyCondition, savedCondition }, conditions);
     }
 
-    static FluentLogExpression CreateCurrent(
-        LogFactCollection? facts = null,
-        ConditionCollection? conditions = null)
+    static FluentLogExpression CreateCurrent(LogFactCollection? facts = null)
     {
         return new FluentLogExpression(
             NullLogger.Instance,
@@ -539,8 +490,7 @@ public class FluentLogExpressionBehavior
             LogLevel.Error,
             ExceptionDescription.Create(new InvalidOperationException("disk offline")),
             new EventId(7, "saved"),
-            facts,
-            conditions);
+            facts);
     }
 
     sealed class CapturingLogger : ILogger

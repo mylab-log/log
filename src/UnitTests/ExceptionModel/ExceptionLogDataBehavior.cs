@@ -44,7 +44,7 @@ public class ExceptionLogDataBehavior
         var data = new ExceptionLogData(new InvalidOperationException(message));
 
         // Act
-        data.AddFact(factName, factValue);
+        data.AddFact(new LogFact(factName, factValue));
 
         var facts = data.GetFacts();
 
@@ -63,10 +63,10 @@ public class ExceptionLogDataBehavior
         const string secondValue = "bob";
 
         var data = new ExceptionLogData(new InvalidOperationException(message));
-        data.AddFact(factName, firstValue);
+        data.AddFact(new LogFact(factName, firstValue));
 
         // Act
-        data.AddFact(factName, secondValue);
+        data.AddFact(new LogFact(factName, secondValue));
 
         var facts = data.GetFacts();
         var values = facts?.WhereWithNameOrDefault(factName).Select(fact => fact.Value).ToArray();
@@ -91,8 +91,8 @@ public class ExceptionLogDataBehavior
         var data = new ExceptionLogData(exception);
 
         // Act
-        data.AddFact(factName, factValue);
-        data.AddFact(attemptName, attempt);
+        data.AddFact(new LogFact(factName, factValue));
+        data.AddFact(new LogFact(attemptName, attempt));
 
         var facts = new ExceptionLogData(exception).GetFacts();
 

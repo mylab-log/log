@@ -2,7 +2,7 @@ using MyLab.Log.ExceptionModel;
 
 namespace UnitTests.ExceptionModel;
 
-public class ExceptionDtoBehavior
+public class ExceptionDescriptionBehavior
 {
     [Fact]
     public void ShouldMapSimpleException()

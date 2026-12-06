@@ -6,21 +6,19 @@ namespace UnitTests.Fluent;
 
 public partial class FluentLoggerBehavior
 {
-    readonly ILogger _mockLogger = new Mock<ILogger>().Object;
-
     [Fact]
     public void ShouldCreateDebugExpression()
     {
         // Arrange
         const string message = "cache miss";
 
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = (FluentLogger)CreateLogger();
 
         // Act
         var expression = fluent.Debug(message);
 
         // Assert
-        Assert.Same(_mockLogger, expression.Logger);
+        Assert.Same(fluent.UnderlineLogger, expression.Logger);
         Assert.Equal(message, expression.Message);
         Assert.Equal(LogLevel.Debug, expression.Level);
         Assert.Null(expression.Exception);
@@ -34,7 +32,7 @@ public partial class FluentLoggerBehavior
         // Arrange
         const string message = "order saved";
 
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = CreateLogger();
 
         // Act
         var expression = fluent.Action(message);
@@ -51,7 +49,7 @@ public partial class FluentLoggerBehavior
         // Arrange
         const string message = "disk is slow";
 
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = CreateLogger();
 
         // Act
         var expression = fluent.Warning(message);
@@ -70,7 +68,7 @@ public partial class FluentLoggerBehavior
         const string exceptionMessage = "timeout";
 
         var exception = new InvalidOperationException(exceptionMessage);
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = CreateLogger();
 
         // Act
         var expression = fluent.Warning(message, exception);
@@ -89,7 +87,7 @@ public partial class FluentLoggerBehavior
         // Arrange
         const string message = "disk offline";
 
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = CreateLogger();
 
         // Act
         var expression = fluent.Error(message);
@@ -108,7 +106,7 @@ public partial class FluentLoggerBehavior
         const string exceptionMessage = "disk offline";
 
         var exception = new InvalidOperationException(exceptionMessage);
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = CreateLogger();
 
         // Act
         var expression = fluent.Error(message, exception);
@@ -128,7 +126,7 @@ public partial class FluentLoggerBehavior
         const string exceptionMessage = "disk offline";
 
         var exception = new InvalidOperationException(exceptionMessage);
-        var fluent = new FluentLogger(_mockLogger);
+        var fluent = CreateLogger();
 
         // Act
         var expression = fluent.Error(exception);

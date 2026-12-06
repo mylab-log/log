@@ -1,7 +1,8 @@
-using Microsoft.Extensions.Logging;
 using MyLab.Log.Formatters.MyLab2;
 
-namespace MyLab.Log;
+#pragma warning disable IDE0130
+namespace Microsoft.Extensions.Logging;
+#pragma warning restore IDE0130
 
 /// <summary>
 /// Extensions for <see cref="ILoggingBuilder"/>
