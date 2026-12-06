@@ -60,12 +60,20 @@ public class MyLab2ConsoleFormatter : ConsoleFormatter
         _options.DebugWriter?.WriteLine(fullMessage);
     }
 
+    string NormalizeCategory(string category)
+    {
+        var lastSeparatorPos = category.LastIndexOf('.');
+        return lastSeparatorPos != -1
+            ? category.Substring(lastSeparatorPos + 1)
+            : category;
+    }
+
     private void WriteHeader<TState>(LogEntry<TState> logEntry, StringBuilder msgBuilder)
     {
         msgBuilder.Append($"[{GetTimeStamp()}] ");
 
         _coloredLogLevelSource.Write(msgBuilder, logEntry.LogLevel);
-        msgBuilder.Append($": [{logEntry.Category}");
+        msgBuilder.Append($": [{NormalizeCategory(logEntry.Category)}");
 
         if (logEntry.EventId.Id != 0)
             msgBuilder.Append($":{logEntry.EventId.Id}");
