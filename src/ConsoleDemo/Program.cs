@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
 using MyLab.Log.Formatters.MyLab2;
+using Ns1.Ns2.Ns3;
 
 WriteLog(l => l
     .AddConsole(o => o.FormatterName = MyLab2ConsoleFormatter.FormatterName)
@@ -38,9 +39,9 @@ void WriteLog(Action<ILoggingBuilder> configure)
     catch (Exception e)
     {
         var logdata = new ExceptionLogData(e);
-        logdata.AddFact("exception-fact", "foo");
-        logdata.AddFact("item-id", 123);
-        logdata.AddFact("item-id", new { firstnode=1, Prefix = 10, front = 0});
+        logdata.AddFact(new LogFact("exception-fact", "foo"));
+        logdata.AddFact(new LogFact("item-id", 123));
+        logdata.AddFact(new LogFact("item-id", new { firstnode=1, Prefix = 10, front = 0}));
 
         exception = e;
     }
@@ -69,4 +70,7 @@ void WriteLog(Action<ILoggingBuilder> configure)
     logger.LogWarning("My warning for You - 2!");
 }
 
-class LogCat;
+namespace Ns1.Ns2.Ns3
+{
+    class LogCat;
+}
