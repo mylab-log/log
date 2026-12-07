@@ -1,7 +1,4 @@
-﻿using System.Collections;
-using System.Collections.ObjectModel;
-
-namespace MyLab.Log.Core;
+﻿namespace MyLab.Log.Core;
 
 /// <summary>
 /// Stores log facts

@@ -7,7 +7,7 @@ namespace MyLab.Log.Formatters.MyLab2;
 
 class LogStateStringWriter
 {
-    private const int MaxShortFactsLenght = 200;
+    private const int MaxShortFactsLength = 200;
 
     public bool MessageOnly { get; set; }
 
@@ -22,7 +22,7 @@ class LogStateStringWriter
         if (MessageOnly || props == null || props.IsEmpty()) return;
 
         sb.AppendLine();
-        var propsYaml = YamlSerializer.Serialize(props.ToAnon());
+        var propsYaml = YamlSerializer.Serialize(props.ToFactCollection());
         sb.Append(Shift + ShiftString(propsYaml.TrimEnd()));
     }
 
@@ -30,7 +30,7 @@ class LogStateStringWriter
     {
         if (TryShortFacts(logState.Properties.Facts, out var shortenFacts))
         {
-            message = ToSingleString($"{logState.Message} [{shortenFacts}]");
+            message = ToSingleString($"{ColoredLogLevelSource.GetFgColorEscapeCode(ConsoleColor.White)}{logState.Message}{ColoredLogLevelSource.ForegroundEnd} [{shortenFacts}]");
             props = new LogStateProperties
             {
                 Exception = logState.Properties.Exception
@@ -38,7 +38,7 @@ class LogStateStringWriter
         }
         else
         {
-            message = ToSingleString(logState.Message);
+            message = ToSingleString($"{ColoredLogLevelSource.GetFgColorEscapeCode(ConsoleColor.White)}{logState.Message}{ColoredLogLevelSource.ForegroundEnd}");
             props = logState.Properties;
         }
     }
@@ -59,7 +59,7 @@ class LogStateStringWriter
         
         shortenFacts = SeparatedStringFactsSrializer.Serialize(facts);
 
-        if (shortenFacts.Length > MaxShortFactsLenght)
+        if (shortenFacts.Length > MaxShortFactsLength)
         {
             shortenFacts = null;
             return false;

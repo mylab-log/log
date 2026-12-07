@@ -2,75 +2,143 @@
 using Microsoft.Extensions.Logging;
 using MyLab.Log.Core;
 using MyLab.Log.ExceptionModel;
-using MyLab.Log.Formatters.MyLab2;
-using Ns1.Ns2.Ns3;
+using MyLab.Log.Fluent;
 
-WriteLog(l => l
-    .AddConsole(o => o.FormatterName = MyLab2ConsoleFormatter.FormatterName)
-    .AddConsoleFormatter<MyLab2ConsoleFormatter, MyLabFormatterOptions>()
-    //.AddFilter(null, LogLevel.Debug)
+var app = new ServiceCollection()
+    .AddLogging(l => l
+        .AddMyLabConsole()
+        .SetMinimumLevel(LogLevel.Debug))
+    .AddFluentLoggger()
+    .BuildServiceProvider();
+
+var log = app.GetRequiredService<IFluentLogger<Program>>();
+
+log.Action("Action completed").Write();
+log.Debug("Debug level message").Write();
+log.Warning("Warning!").Write();
+log.Error("An error occured").Write();
+
+
+string owner = "John O.";
+int quantity = 200;
+bool isImportantClient = true;
+TimeSpan elapsed = TimeSpan.FromSeconds(2);
+
+log.Action("Order created")
+    .WithId(Events.OrderCreated)
+    .AndFactIs("order-id", "123-456")
+    .AndFactIs("owner", owner)
+    .AndFactIs(() => quantity > 100)
+    .AndFactIs("Today is a good day")
+    .AndConditionalFactIs("important-client", isImportantClient, () => quantity < 50)
+    .AndDebugFactIs("elapsed", elapsed)
+    .Write();
+
+var order = new Order
+(
+    Guid.NewGuid(),
+    new Client
+    (
+        Guid.NewGuid(),
+        "John O.",
+        isImportantClient
+    ),
+    quantity,
+    DateTime.Now,
+    elapsed
 );
-//WriteLog(l => l.AddSimpleConsole(o =>
-//{
-//    o.IncludeScopes = true;
-//}));
-//WriteLog(l => l.AddConsole(o => o.FormatterName = ConsoleFormatterNames.Systemd));
-//WriteLog(l => l.AddConsole(o => o.FormatterName = ConsoleFormatterNames.Json));
 
-await Task.Delay(1000);
+log.Action("Order created")
+    .WithId(Events.OrderCreated)
+    .AndFactIs("order", order)
+    .AndFactIs(() => quantity > 100)
+    .AndFactIs("Today is a good day")
+    .AndConditionalFactIs("important-client", isImportantClient, () => quantity < 50)
+    .AndDebugFactIs("elapsed", elapsed)
+    .Write();
 
-void WriteLog(Action<ILoggingBuilder> configure)
+log.Error(CreateException())
+    .AndFactIs("Today is a good day")
+    .Write();
+
+log.Error(CreateExceptionWithFacts())
+    .AndFactIs("Today is a good day")
+    .Write();
+
+log.Error(CreateAggregatedException())
+    .AndFactIs("Today is a good day")
+    .Write();
+
+try
 {
-    var sb = new ServiceCollection()
-        .AddLogging(configure)
-        .BuildServiceProvider();
+    using (log.BeginScope("context-1", "context-val-1"))
+    using (log.Scope()
+               .AndFactIs("context-2", "context-val-2")
+               .Begin())
+    {
+        log.Action("Action completed").Write();
 
-    var logger = sb.GetRequiredService<ILogger<LogCat>>();
+        throw new InvalidOperationException("Some thing wrong")
+            .AndScopedFacts(log);
+    }
+}
+catch (Exception e)
+{
+    log.Error(e).Write();
+}
 
-    var eventId = new EventId(1000, "Some event");
-    logger.LogInformation(eventId, "My message for You!");
+var orderRef = new OrderRef(1234, DateTime.Now.Year);
+log.Action("Order created")
+    .WithId(Events.OrderCreated)
+    .AndFactIs("order", orderRef)
+    .Write();
 
-    var errorId = new EventId(2000, "Some error");
-    Exception exception;
+
+Exception CreateException()
+{
     try
     {
-        throw new InvalidOperationException("Invalid operation occured");
+        throw new InvalidOperationException("Some thing wrong - simple!");
     }
     catch (Exception e)
     {
-        var logdata = new ExceptionLogData(e);
-        logdata.AddFact(new LogFact("exception-fact", "foo"));
-        logdata.AddFact(new LogFact("item-id", 123));
-        logdata.AddFact(new LogFact("item-id", new { firstnode=1, Prefix = 10, front = 0}));
-
-        exception = e;
+        return e;
     }
-
-    var logState = new LogState("This is Error!\n And second string of description")
-    {
-        Properties = 
-        {
-            Exception = exception,
-            Facts = 
-            {
-                new LogFact("item-id", 123),
-                new LogFact("user-name", "foo-user"),
-                new LogFact("debug-fact", "Debug level fact", LogLevel.Debug)
-            }
-        }
-    };
-
-    logger.Log(LogLevel.Error, errorId, logState, exception, LogStateFormatter.Func);
-
-    using (logger.BeginScope("My custom msg"))
-    {
-        logger.LogWarning("My warning for You!");
-    }
-
-    logger.LogWarning("My warning for You - 2!");
 }
 
-namespace Ns1.Ns2.Ns3
+Exception CreateExceptionWithFacts()
 {
-    class LogCat;
+    try
+    {
+        throw new InvalidOperationException("Some thing with facts!", CreateException())
+            .AndFactIs("Today is a good day")
+            .AndConditionalFactIs("important-client", isImportantClient, () => quantity < 50)
+            .AndDebugFactIs("elapsed", elapsed);
+    }
+    catch (Exception e)
+    {
+        return e;
+    }
+}
+
+Exception CreateAggregatedException()
+{
+    var ex1 = CreateException();
+    var ex2 = CreateExceptionWithFacts();
+
+    return new AggregateException(ex1, ex2);
+}
+
+static class Events
+{
+    public static readonly EventId OrderCreated = new EventId(1000, "Order crated");
+}
+
+record Order(Guid Id, Client Client, int Quantity, DateTime Created, TimeSpan Elapsed);
+
+record Client(Guid Id, string Name, bool IsImportant);
+
+record OrderRef(int OrderId, int Year) : ILogSerializable
+{
+    public string ToLogString() => $"{Year}-{OrderId}";
 }

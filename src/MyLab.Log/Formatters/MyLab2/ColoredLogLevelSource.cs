@@ -6,6 +6,9 @@ namespace MyLab.Log.Formatters.MyLab2;
 
 class ColoredLogLevelSource(MyLabFormatterOptions formatterOptions)
 {
+    public const string ForegroundEnd = "\u001b[39m\u001b[22m";
+    public const string BackgroundEnd = "\u001b[49m";
+
     public void Write(StringBuilder sb, LogLevel lvl)
     {
         var colors = GetLogLevelConsoleColors(lvl);
@@ -19,13 +22,13 @@ class ColoredLogLevelSource(MyLabFormatterOptions formatterOptions)
         sb.Append(GetLogLevelString(lvl));
 
         if (colors.Foreground.HasValue)
-            sb.Append("\u001b[39m\u001b[22m");
+            sb.Append(ForegroundEnd);
 
         if (colors.Background.HasValue)
-            sb.Append("\u001b[49m");
+            sb.Append(BackgroundEnd);
     }
 
-    internal static string GetFgColorEscapeCode(ConsoleColor color)
+    public static string GetFgColorEscapeCode(ConsoleColor color)
     {
         return color switch
         {
@@ -48,7 +51,7 @@ class ColoredLogLevelSource(MyLabFormatterOptions formatterOptions)
         };
     }
 
-    internal static string GetBgColorEscapeCode(ConsoleColor color)
+    public static string GetBgColorEscapeCode(ConsoleColor color)
     {
         return color switch
         {
