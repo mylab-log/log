@@ -1,15 +1,14 @@
-﻿using System;
-using YamlDotNet.Core;
+﻿using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.Serialization;
 
-namespace MyLab.Log.Serializing.Yaml
+namespace MyLab.Log.Serializing.Yaml.Converters
 {
-    class DateTimeValueConverter : IYamlTypeConverter
+    class ReflectionConverter : IYamlTypeConverter
     {
         public bool Accepts(Type type)
         {
-            return type == typeof(DateTime);
+            return type.Namespace?.StartsWith("System.Reflection") ?? false;
         }
 
         public object ReadYaml(IParser parser, Type type, ObjectDeserializer deserializer)
@@ -21,7 +20,7 @@ namespace MyLab.Log.Serializing.Yaml
         {
             if (value == null) throw new ArgumentNullException(nameof(value));
 
-            emitter.Emit(new Scalar(((DateTime)value).ToString(Formats.DateTime)));
+            emitter.Emit(new Scalar(value.ToString()!));
         }
     }
 }

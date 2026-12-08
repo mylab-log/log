@@ -3,7 +3,7 @@ using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.Serialization;
 
-namespace MyLab.Log.Serializing.Yaml;
+namespace MyLab.Log.Serializing.Yaml.Converters;
 
 //class JTokenConverter : IYamlTypeConverter
 //{

@@ -1,5 +1,5 @@
-﻿using System.Text;
-using MyLab.Log.Core;
+﻿using MyLab.Log.Core;
+using System.Text;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
@@ -10,10 +10,10 @@ static class LogStateFormatter
         if (e != null && logState.Properties.Exception == null)
             logState.Properties.Exception = e;
 
-        var logStateWriter = new LogStateStringWriter();
+        var logStateWriter = new LogMessageContentWriter();
         var sb = new StringBuilder();
 
-        logStateWriter.Write(logState, sb);
+        logStateWriter.WriteContent(logState, sb);
 
         return sb.ToString();
     };

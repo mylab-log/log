@@ -13,13 +13,20 @@ static class LoggerFilterLevelSelector
         .GetCustomAttribute<ProviderAliasAttribute>()?.Alias;
 
     public static LogLevel Select(LoggerFilterOptions options, string category)
+        => Select(options, category, ConsoleProviderName, ConsoleProviderAlias);
+
+    public static LogLevel Select(
+        LoggerFilterOptions options,
+        string category,
+        string providerName,
+        string? providerAlias)
     {
         LoggerFilterRule? current = null;
 
         foreach (var rule in options.Rules)
         {
-            if (IsBetter(rule, current, ConsoleProviderName, category)
-                || (ConsoleProviderAlias != null && IsBetter(rule, current, ConsoleProviderAlias, category)))
+            if (IsBetter(rule, current, providerName, category)
+                || (providerAlias != null && IsBetter(rule, current, providerAlias, category)))
             {
                 current = rule;
             }

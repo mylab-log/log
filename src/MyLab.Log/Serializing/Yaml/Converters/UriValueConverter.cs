@@ -1,16 +1,14 @@
-﻿using System;
-using MyLab.Log.Core;
-using YamlDotNet.Core;
+﻿using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.Serialization;
 
-namespace MyLab.Log.Serializing.Yaml
+namespace MyLab.Log.Serializing.Yaml.Converters
 {
-    class LogSerializableConverter : IYamlTypeConverter
+    class UriValueConverter : IYamlTypeConverter
     {
         public bool Accepts(Type type)
         {
-            return typeof(ILogSerializable).IsAssignableFrom(type);
+            return type == typeof(Uri);
         }
 
         public object ReadYaml(IParser parser, Type type, ObjectDeserializer deserializer)
@@ -22,7 +20,7 @@ namespace MyLab.Log.Serializing.Yaml
         {
             if (value == null) throw new ArgumentNullException(nameof(value));
 
-            emitter.Emit(new Scalar(((ILogSerializable)value).ToLogString()));
+            emitter.Emit(new Scalar(((Uri)value).ToString()));
         }
     }
 }

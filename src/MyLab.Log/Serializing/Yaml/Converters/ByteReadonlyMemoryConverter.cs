@@ -1,7 +1,7 @@
 ﻿using YamlDotNet.Core;
 using YamlDotNet.Serialization;
 
-namespace MyLab.Log.Serializing.Yaml;
+namespace MyLab.Log.Serializing.Yaml.Converters;
 
 class ByteReadonlyMemoryConverter : IYamlTypeConverter
 {

@@ -1,4 +1,7 @@
-using MyLab.Log.Formatters.MyLab2;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Configuration;
+using MyLab.Log.ColorizedConsoleLogger;
 
 #pragma warning disable IDE0130
 namespace Microsoft.Extensions.Logging;
@@ -9,13 +12,28 @@ namespace Microsoft.Extensions.Logging;
 /// </summary>
 public static class LoggingBuilderExtensions
 {
-    /// <summary>
-    /// Adds MyLab console logger
-    /// </summary>
-    public static ILoggingBuilder AddMyLabConsole(this ILoggingBuilder loggingBuilder)
+    extension(ILoggingBuilder builder)
     {
-        return loggingBuilder
-            .AddConsole(options => options.FormatterName = MyLab2ConsoleFormatter.FormatterName)
-            .AddConsoleFormatter<MyLab2ConsoleFormatter, MyLabFormatterOptions>();
+        /// <summary>
+        /// Adds MyLab console logger
+        /// </summary>
+        public ILoggingBuilder AddMyLabConsole()
+        {
+            builder.AddConfiguration();
+
+            builder.Services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<ILoggerProvider, MyLabConsoleLoggerProvider>());
+
+            LoggerProviderOptions.RegisterProviderOptions<MyLabLogOptions, MyLabConsoleLoggerProvider>(builder.Services);
+
+
+            return builder;
+        }
+
+        public ILoggingBuilder ConfigureMyLabConsole(Action<MyLabLogOptions> configure)
+        {
+            builder.Services.Configure(configure);
+            return builder;
+        }
     }
 }
