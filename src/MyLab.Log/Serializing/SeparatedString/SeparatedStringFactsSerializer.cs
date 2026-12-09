@@ -3,7 +3,7 @@ using MyLab.Log.Core;
 
 namespace MyLab.Log.Serializing.SeparatedString;
 
-static class SeparatedStringFactsSrializer
+class SeparatedStringFactsSerializer(Colorizing colorizing)
 {
     public static bool IsSupportedType(Type? type) =>
         type == null ||
@@ -14,14 +14,14 @@ static class SeparatedStringFactsSrializer
         type == typeof(DateTimeOffset) ||
         type == typeof(TimeSpan);
 
-    public static string Serialize(LogFactCollection facts)
+    public string Serialize(LogFactCollection facts)
     {
         var sb = new StringBuilder();
 
         foreach (var fact in facts)
         {
             if(sb.Length != 0) sb.Append(", ");
-            sb.Append($"{fact.Name}={ToStringVal(fact.Value)}");
+            sb.Append($"{colorizing.Colorize(fact.Name, Colorizing.YamlScalarKeyColor)}={colorizing.Colorize(ToStringVal(fact.Value), Colorizing.YamlScalarStringColor)}");
         }
 
         return sb.ToString();

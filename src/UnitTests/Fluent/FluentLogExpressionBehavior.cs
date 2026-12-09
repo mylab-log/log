@@ -467,8 +467,9 @@ public class FluentLogExpressionBehavior
         Assert.Equal(LogLevel.Error, logger.Level);
         Assert.Equal(eventId, logger.EventId);
         Assert.Null(logger.LoggedException);
-        Assert.Same(LogStateFormatter.Func, logger.Formatter);
+        var formatter = Assert.IsAssignableFrom<Func<LogState, Exception?, string>>(logger.Formatter);
         Assert.NotNull(state);
+        Assert.Equal(new LogStateFormatterSource().Func(state, null), formatter(state, null));
         Assert.Equal(message, state.Message);
         Assert.Same(description, state.Properties.Exception);
         Assert.Equal(exceptionMessage, state.Properties.Exception?.Message);

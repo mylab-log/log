@@ -16,6 +16,8 @@ public record FluentLogExpression
     LogFactCollection? Facts = null
 )
 {
+    static readonly LogStateFormatterSource FormatterSource = new LogStateFormatterSource();
+
     public FluentLogExpression WithId(EventId eventId) => this with { EventId = eventId };
 
     public FluentLogExpression AndFactIs(Expression<Func<bool>> condition)
@@ -58,7 +60,7 @@ public record FluentLogExpression
         return log;
     }
 
-    public void Write() => Logger.Log(Level, EventId ?? default, Create(), null, LogStateFormatter.Func);
+    public void Write() => Logger.Log(Level, EventId ?? default, Create(), null, FormatterSource.Func);
 
     FluentLogExpression AndFactIs(LogFact fact)
     {

@@ -13,7 +13,7 @@ public class SeparatedStringFactsSrializerBehavior
         // Arrange
 
         // Act
-        var actual = SeparatedStringFactsSrializer.IsSupportedType(type);
+        var actual = SeparatedStringFactsSerializer.IsSupportedType(type);
 
         // Assert
         Assert.Equal(supported, actual);
@@ -26,7 +26,7 @@ public class SeparatedStringFactsSrializerBehavior
         var facts = new LogFactCollection();
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(string.Empty, actual);
@@ -47,7 +47,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "count=" + count + ", name=\"" + name + "\"";
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -66,7 +66,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "count=" + count;
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -85,7 +85,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "enabled=" + enabled;
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -104,7 +104,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "name=\"" + name + "\"";
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -124,7 +124,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "id=" + id.ToString(Formats.Guid);
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -143,7 +143,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "moment=" + moment.ToString(Formats.DateTime);
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -162,7 +162,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "offset=" + moment.ToString(Formats.DateTime);
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -181,7 +181,7 @@ public class SeparatedStringFactsSrializerBehavior
         var expected = "duration=" + duration.ToString(Formats.TimeSpan);
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal(expected, actual);
@@ -197,7 +197,7 @@ public class SeparatedStringFactsSrializerBehavior
         };
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal("empty=null", actual);
@@ -213,7 +213,7 @@ public class SeparatedStringFactsSrializerBehavior
         };
 
         // Act
-        var actual = SeparatedStringFactsSrializer.Serialize(facts);
+        var actual = new SeparatedStringFactsSerializer(Colorizing.Disabled).Serialize(facts);
 
         // Assert
         Assert.Equal("extra=unsupported", actual);

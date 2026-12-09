@@ -3,17 +3,18 @@ using System.Text;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
-static class LogStateFormatter
+class LogStateFormatterSource
 {
-    public static readonly Func<LogState, Exception?, string> Func = (logState, e) =>
+    static readonly LogMessageContentWriter LogStateWriter = new(Colorizing.Disabled);
+
+    public Func<LogState, Exception?, string> Func => (logState, e) =>
     {
         if (e != null && logState.Properties.Exception == null)
             logState.Properties.Exception = e;
 
-        var logStateWriter = new LogMessageContentWriter();
         var sb = new StringBuilder();
 
-        logStateWriter.WriteContent(logState, sb);
+        LogStateWriter.WriteContent(logState, sb);
 
         return sb.ToString();
     };

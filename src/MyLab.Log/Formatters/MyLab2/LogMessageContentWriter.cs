@@ -4,8 +4,10 @@ using MyLab.Log.Serializing.Yaml;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
-class LogMessageContentWriter
+class LogMessageContentWriter(Colorizing colorizing)
 {
+    readonly ShortFactTextFormatter _shortFactTextFormatter = new (colorizing);
+    readonly YamlSerializer _yamlSerializer = new (colorizing);
     public string Shift { get; set; } = "  ";
     public bool OmitDetails { get; set; } = false;
 
@@ -18,15 +20,21 @@ class LogMessageContentWriter
         if (OmitDetails || props == null || props.IsEmpty()) return;
 
         sb.AppendLine();
-        var propsYaml = YamlSerializer.Serialize(props.ToFactCollection());
+        var propsYaml = _yamlSerializer.Serialize(props.ToFactCollection());
         sb.Append(Shift + ShiftString(propsYaml.TrimEnd()));
     }
 
     void PrepareLogParts(LogState logState, out string message, out LogStateProperties? props)
     {
-        if (ShortFactText.TryFormat(logState.Properties.Facts, out var shortenFacts))
+        if (_shortFactTextFormatter.TryFormat(logState.Properties.Facts, out var shortenFacts))
         {
-            message = ToSingleString($"{ColoredLogLevelSource.GetFgColorEscapeCode(ConsoleColor.White)}{logState.Message}{ColoredLogLevelSource.ForegroundEnd} [{shortenFacts}]");
+            message = ToSingleString
+                (
+                    colorizing.Colorize(logState.Message, Colorizing.MessageColor) +
+                    colorizing.Escape(" [") + 
+                    shortenFacts +
+                    colorizing.Escape("]")
+                );
             props = new LogStateProperties
             {
                 Exception = logState.Properties.Exception
@@ -34,7 +42,7 @@ class LogMessageContentWriter
         }
         else
         {
-            message = ToSingleString($"{ColoredLogLevelSource.GetFgColorEscapeCode(ConsoleColor.White)}{logState.Message}{ColoredLogLevelSource.ForegroundEnd}");
+            message = ToSingleString(colorizing.Colorize(logState.Message, Colorizing.MessageColor));
             props = logState.Properties;
         }
     }

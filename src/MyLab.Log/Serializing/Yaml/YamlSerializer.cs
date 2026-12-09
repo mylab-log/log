@@ -1,9 +1,10 @@
-﻿using MyLab.Log.Serializing.Yaml.Converters;
+﻿using MyLab.Log.Core;
+using MyLab.Log.Serializing.Yaml.Converters;
 using YamlDotNet.Serialization;
 
 namespace MyLab.Log.Serializing.Yaml;
 
-public static class YamlSerializer
+class YamlSerializer(Colorizing colorizing)
 {
     static readonly ISerializer Serializer = new SerializerBuilder()
         .WithTypeInspector(inspector => new PropertyExceptionWrapper(inspector))
@@ -20,7 +21,7 @@ public static class YamlSerializer
         .WithNewLine("\r\n")
         .Build();
 
-    public static string Serialize(object target)
+    public string Serialize(object target)
     {
         try
         {
@@ -36,10 +37,10 @@ public static class YamlSerializer
             return SerializeCore(serializationError);
         }
     }
-
-    static string SerializeCore(object obj)
+    
+    string SerializeCore(object obj)
     {
-        var markupEmitter = new SpectreMarkupEmitter();
+        var markupEmitter = new SpectreMarkupEmitter(colorizing);
         Serializer.Serialize(markupEmitter, obj);
         return markupEmitter.GetMarkup();
     }

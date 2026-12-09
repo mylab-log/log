@@ -1,18 +1,20 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
 using MyLab.Log.ColorizedConsoleLogger;
 using MyLab.Log.Core;
 using MyLab.Log.Logging;
+using Spectre.Console;
 using System.Text;
 
 namespace MyLab.Log.Formatters.MyLab2;
 
-class LogMessageBuilder<TState>(LogEntry<TState> entry, MyLabLogOptions options)
+class LogMessageBuilder<TState>(LogEntry<TState> entry, MyLabLogOptions options, Colorizing colorizing)
 {
     const string DefaultTimeStampFormat = "HH:mm:ss.fff";
 
-    readonly LogMessageContentWriter _contentWriter = new LogMessageContentWriter
+    readonly LogMessageContentWriter _contentWriter = new (colorizing)
     {
         OmitDetails = options.OmitDetails
     };
@@ -32,14 +34,13 @@ class LogMessageBuilder<TState>(LogEntry<TState> entry, MyLabLogOptions options)
 
     void WriteHeader(LogEntry<TState> logEntry, StringBuilder msgBuilder)
     {
-        msgBuilder.Append($"[{GetTimeStamp()}] ");
-
-        //_coloredLogLevelSource.Write(msgBuilder, logEntry.LogLevel);
-        msgBuilder.Append($": [{NormalizeCategory(logEntry.Category)}");
+        msgBuilder.Append(colorizing.Colorize($"[{GetTimeStamp()}] ", Colorizing.HeaderColor));
+        msgBuilder.Append(LevelMarkup(logEntry.LogLevel));
+        msgBuilder.Append(colorizing.Colorize($": [{NormalizeCategory(logEntry.Category)}", Colorizing.HeaderColor));
 
         if (logEntry.EventId.Id != 0)
-            msgBuilder.Append($":{logEntry.EventId.Id}");
-        msgBuilder.Append("] ");
+            msgBuilder.Append(colorizing.Colorize($":{logEntry.EventId.Id}", Colorizing.HeaderColor));
+        msgBuilder.Append(colorizing.Colorize("] ", Colorizing.HeaderColor));
     }
 
     string GetTimeStamp() => GetNow().ToString(options.TimestampFormat ?? DefaultTimeStampFormat);
@@ -54,5 +55,14 @@ class LogMessageBuilder<TState>(LogEntry<TState> entry, MyLabLogOptions options)
             : category;
     }
 
-    
+    string LevelMarkup(LogLevel logLevel) => logLevel switch
+    {
+        LogLevel.Trace => colorizing.Colorize("trce", Colorizing.TraceLevelMarkupColor),
+        LogLevel.Debug => colorizing.Colorize("dbug", Colorizing.DebugLevelMarkupColor),
+        LogLevel.Information => colorizing.Colorize("info", Colorizing.InformationLevelMarkupColor),
+        LogLevel.Warning => colorizing.Colorize("warn", Colorizing.WarningLevelMarkupColor),
+        LogLevel.Error => colorizing.Colorize("fail", Colorizing.ErrorLevelMarkupColor),
+        LogLevel.Critical => colorizing.Colorize("crit", Colorizing.CriticalLevelMarkupColor),
+        _ => throw new IndexOutOfRangeException("Log level out of range")
+    };
 }

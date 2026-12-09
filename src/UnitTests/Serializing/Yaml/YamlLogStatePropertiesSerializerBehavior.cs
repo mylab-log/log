@@ -22,7 +22,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("user-name", userName));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         // Assert
         Assert.Equal(expected, yaml);
@@ -42,7 +42,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         };
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         var hashLine = "Hash: " + dto.Hash;
         var typeLine = "Type: " + exception.GetType().FullName;
@@ -69,7 +69,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("moment", moment));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         var document = yaml.Replace("\r\n", "\n");
 
@@ -89,7 +89,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("link", link));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         // Assert
         Assert.Contains("link: " + link, yaml);
@@ -106,7 +106,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("payload", payload));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         // Assert
         Assert.Contains("payload: " + encoded, yaml);
@@ -120,7 +120,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("empty-bin", Array.Empty<byte>()));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         var document = yaml.Replace("\r\n", "\n");
 
@@ -138,7 +138,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("ticket", new Ticket(ticketId)));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         // Assert
         Assert.Contains("ticket: ticket:" + ticketId, yaml);
@@ -153,7 +153,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("note", null));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         var document = yaml.Replace("\r\n", "\n");
 
@@ -169,7 +169,7 @@ public class YamlLogStatePropertiesSerializerBehavior
         properties.Facts.Add(new LogFact("bad", new BrokenYaml()));
 
         // Act
-        var yaml = YamlSerializer.Serialize(properties);
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
 
         // Assert
         Assert.Contains("LogSerializationError", yaml);
