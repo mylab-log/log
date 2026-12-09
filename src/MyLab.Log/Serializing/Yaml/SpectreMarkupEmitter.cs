@@ -23,9 +23,6 @@ class SpectreMarkupEmitter : IEmitter
 
     public void Emit(ParsingEvent @event)
     {
-        // Emitter.Emit держит события в очереди и сбрасывает сразу несколько,
-        // когда их хватает для lookahead. Публичный вызов на втором ключе
-        // писал бы "Id: 10\r\nValue:" одним куском и красил всё как ключ.
         _innerEmitter.Emit(@event, ColorWrittenEvent);
     }
 
@@ -117,10 +114,6 @@ class SpectreMarkupEmitter : IEmitter
         }
     }
 
-    /// <summary>
-    /// Гоняет события через <see cref="Emitter"/> по одному обработанному событию.
-    /// Публичный <see cref="Emitter.Emit"/> за один вызов может записать текст нескольких событий.
-    /// </summary>
     sealed class SteppingEmitter
     {
         const BindingFlags InstancePrivate = BindingFlags.Instance | BindingFlags.NonPublic;
