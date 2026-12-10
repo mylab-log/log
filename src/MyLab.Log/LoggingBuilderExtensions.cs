@@ -30,6 +30,10 @@ public static class LoggingBuilderExtensions
             return builder;
         }
 
+        /// <summary>
+        /// Configures <see cref="MyLabLogOptions"/> for the MyLab console logger.
+        /// </summary>
+        /// <param name="configure">Options update.</param>
         public ILoggingBuilder ConfigureMyLabConsole(Action<MyLabLogOptions> configure)
         {
             builder.Services.Configure(configure);

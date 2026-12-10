@@ -147,11 +147,17 @@ namespace MyLab.Log.ExceptionModel
             return normalized.ToString();
         }
 
+        /// <summary>
+        /// Reading this description from YAML is not supported.
+        /// </summary>
         void IYamlConvertible.Read(IParser parser, Type expectedType, ObjectDeserializer nestedObjectDeserializer)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Writes the description as a YAML mapping.
+        /// </summary>
         void IYamlConvertible.Write(IEmitter emitter, ObjectSerializer nestedObjectSerializer)
         {
             emitter.Emit(new MappingStart(null, null, false, MappingStyle.Block));
