@@ -27,10 +27,6 @@ public partial class MyLab2ConsoleFormatterBehavior(ITestOutputHelper output)
 
             configureLogging?.Invoke(logging);
         });
-        services.Configure<MyLabFormatterOptions>(options =>
-        {
-            options.DebugLogStateHandler = handler;
-        });
 
         return services.BuildServiceProvider();
     }
