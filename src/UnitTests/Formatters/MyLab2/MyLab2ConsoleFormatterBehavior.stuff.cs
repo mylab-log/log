@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MyLab.Log;
+using Microsoft.Extensions.Logging.Console;
+using MyLab.Log.ColorizedConsoleLogger;
 using MyLab.Log.Core;
-using MyLab.Log.Formatters.MyLab2;
 using MyLab.Log.XUnit;
 using Xunit.Abstractions;
 
@@ -13,7 +13,8 @@ public partial class MyLab2ConsoleFormatterBehavior(ITestOutputHelper output)
     ServiceProvider CreateServices(
         Action<LogState> handler,
         LogLevel? minimumLevel = null,
-        Action<ILoggingBuilder>? configureLogging = null)
+        Action<ILoggingBuilder>? configureLogging = null,
+        Action<MyLabLogOptions>? configureOptions = null)
     {
         var services = new ServiceCollection();
         services.AddLogging(logging =>
@@ -26,6 +27,12 @@ public partial class MyLab2ConsoleFormatterBehavior(ITestOutputHelper output)
                 logging.SetMinimumLevel(minimumLevel.Value);
 
             configureLogging?.Invoke(logging);
+        });
+        services.Configure<MyLabLogOptions>(options =>
+        {
+            options.DebugLogStateHandler = handler;
+            options.ColorBehavior = LoggerColorBehavior.Disabled;
+            configureOptions?.Invoke(options);
         });
 
         return services.BuildServiceProvider();

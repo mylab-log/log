@@ -177,11 +177,67 @@ public class YamlLogStatePropertiesSerializerBehavior
         Assert.Contains("InvalidOperationException", yaml);
     }
 
+    [Fact]
+    public void ShouldFormatReadOnlyMemoryAsBase64()
+    {
+        // Arrange
+        var payload = new byte[] { 1, 2, 3, 4 };
+        var encoded = Convert.ToBase64String(payload);
+        ReadOnlyMemory<byte> memory = payload;
+
+        var properties = new LogStateProperties();
+        properties.Facts.Add(new LogFact("payload", memory));
+
+        // Act
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
+
+        // Assert
+        Assert.Contains("payload: " + encoded, yaml);
+    }
+
+    [Fact]
+    public void ShouldMarkByteArrayLongerThanLimit()
+    {
+        // Arrange
+        var payload = new byte[1025];
+        var properties = new LogStateProperties();
+        properties.Facts.Add(new LogFact("payload", payload));
+
+        // Act
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(properties);
+
+        // Assert
+        Assert.Contains("[binary >1024 bytes]", yaml);
+        Assert.DoesNotContain(Convert.ToBase64String(payload), yaml);
+    }
+
+    [Fact]
+    public void ShouldReplaceThrowingPropertyWithErrorText()
+    {
+        // Arrange
+        var value = new ThrowingProperty();
+
+        // Act
+        var yaml = new YamlSerializer(Colorizing.Disabled).Serialize(value);
+
+        // Assert
+        Assert.Contains("Ok: fine", yaml);
+        Assert.Contains("[(InvalidOperationException) getter-fail]", yaml);
+        Assert.DoesNotContain("LogSerializationError", yaml);
+    }
+
     sealed class Ticket(string id) : ILogSerializable
     {
         public string Secret => "should-not-appear";
 
         public string ToLogString() => "ticket:" + id;
+    }
+
+    sealed class ThrowingProperty
+    {
+        public string Ok => "fine";
+
+        public string Bad => throw new InvalidOperationException("getter-fail");
     }
 
     sealed class BrokenYaml : IYamlConvertible

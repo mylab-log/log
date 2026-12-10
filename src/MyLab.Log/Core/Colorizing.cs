@@ -4,6 +4,8 @@ namespace MyLab.Log.Core;
 
 class Colorizing(bool enabled)
 {
+    public bool Enabled => enabled;
+
     public const string YamlCommentColor = "grey";
     public const string YamlDocumentStartEndColor = "bold magenta";
     public const string YamlAnchorColor = "yellow";

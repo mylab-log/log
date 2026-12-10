@@ -1,6 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Console;
+using MyLab.Log.ColorizedConsoleLogger;
 
 namespace MyLab.Log.Logging;
 
@@ -8,12 +8,12 @@ static class LoggerFilterLevelSelector
 {
     const char WildcardChar = '*';
 
-    static readonly string ConsoleProviderName = typeof(ConsoleLoggerProvider).FullName!;
-    static readonly string? ConsoleProviderAlias = typeof(ConsoleLoggerProvider)
+    static readonly string ProviderName = typeof(MyLabConsoleLoggerProvider).FullName!;
+    static readonly string? ProviderAlias = typeof(MyLabConsoleLoggerProvider)
         .GetCustomAttribute<ProviderAliasAttribute>()?.Alias;
 
     public static LogLevel Select(LoggerFilterOptions options, string category)
-        => Select(options, category, ConsoleProviderName, ConsoleProviderAlias);
+        => Select(options, category, ProviderName, ProviderAlias);
 
     public static LogLevel Select(
         LoggerFilterOptions options,

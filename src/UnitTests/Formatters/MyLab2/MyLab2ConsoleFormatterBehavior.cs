@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Console;
 using MyLab.Log.Core;
 
 namespace UnitTests.Formatters.MyLab2;
@@ -258,5 +259,49 @@ public partial class MyLab2ConsoleFormatterBehavior
         Assert.NotNull(capturedDetail);
         Assert.Equal(factValue, capturedDetail.Value);
         Assert.Equal(LogLevel.Debug, capturedDetail.Level);
+    }
+
+    [Fact]
+    public void ShouldWriteMessageWithMarkupCharactersWhenColorIsDisabled()
+    {
+        // Arrange
+        const string message = "see [docs] at 12:00";
+
+        LogState? captured = null;
+        var provider = CreateServices(state => captured = state);
+        var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
+
+        // Act
+        var error = Record.Exception(() => logger.LogInformation(message));
+
+        provider.Dispose();
+
+        // Assert
+        Assert.Null(error);
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
+    }
+
+    [Fact]
+    public void ShouldWriteMessageWithMarkupCharactersWhenColorIsEnabled()
+    {
+        // Arrange
+        const string message = "see [docs] at 12:00";
+
+        LogState? captured = null;
+        var provider = CreateServices(
+            state => captured = state,
+            configureOptions: options => options.ColorBehavior = LoggerColorBehavior.Enabled);
+        var logger = provider.GetRequiredService<ILogger<MyLab2ConsoleFormatterBehavior>>();
+
+        // Act
+        var error = Record.Exception(() => logger.LogInformation(message));
+
+        provider.Dispose();
+
+        // Assert
+        Assert.Null(error);
+        Assert.NotNull(captured);
+        Assert.Equal(message, captured.Message);
     }
 }

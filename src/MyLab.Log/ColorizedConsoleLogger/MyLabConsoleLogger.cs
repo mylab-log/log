@@ -40,7 +40,10 @@ class MyLabConsoleLogger
             mylabOpts.DebugWriter.Write(debugMessage);
         }
 
-        AnsiConsole.MarkupLine(messageStr);
+        if (colorizing.Enabled)
+            AnsiConsole.MarkupLine(messageStr);
+        else
+            AnsiConsole.WriteLine(messageStr);
     }
 
     public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
