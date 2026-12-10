@@ -4,10 +4,9 @@ using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
 using MyLab.Log.Core;
 using MyLab.Log.Formatters.MyLab2;
-using MyLab.Log.Logging;
 using Spectre.Console;
 
-namespace MyLab.Log.ColorizedConsoleLogger;
+namespace MyLab.Log.Logging;
 
 class MyLabConsoleLogger
 (
@@ -37,7 +36,7 @@ class MyLabConsoleLogger
         {
             var debugMsgBuilder = new LogMessageBuilder<TState>(entry, mylabOpts, Colorizing.Disabled);
             var debugMessage = debugMsgBuilder.Build(minimumLevel, scopeProviderAccessor(), out _);
-            mylabOpts.DebugWriter.Write(debugMessage);
+            mylabOpts.DebugWriter.WriteLine(debugMessage);
         }
 
         if (colorizing.Enabled)

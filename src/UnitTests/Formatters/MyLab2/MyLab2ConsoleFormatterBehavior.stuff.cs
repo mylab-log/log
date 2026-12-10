@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
-using MyLab.Log.ColorizedConsoleLogger;
 using MyLab.Log.Core;
+using MyLab.Log.Logging;
 using MyLab.Log.XUnit;
 using Xunit.Abstractions;
 

@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using MyLab.Log.ColorizedConsoleLogger;
 using MyLab.Log.Logging;
 
 namespace UnitTests.Logging;

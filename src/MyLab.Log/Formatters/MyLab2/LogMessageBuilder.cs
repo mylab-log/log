@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
-using MyLab.Log.ColorizedConsoleLogger;
 using MyLab.Log.Core;
 using MyLab.Log.Logging;
 using Spectre.Console;

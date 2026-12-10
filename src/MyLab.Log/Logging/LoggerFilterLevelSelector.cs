@@ -1,6 +1,5 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging;
-using MyLab.Log.ColorizedConsoleLogger;
 
 namespace MyLab.Log.Logging;
 

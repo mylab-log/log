@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging.Console;
 using MyLab.Log.Core;
 
-namespace MyLab.Log.ColorizedConsoleLogger;
+namespace MyLab.Log.Logging;
 
 /// <summary>
 /// Options of the MyLab console logger.
@@ -11,7 +11,7 @@ public class MyLabLogOptions
     /// <summary>
     /// Receives the same log line as the console, without color markup.
     /// </summary>
-    public TextWriter? DebugWriter { get; set; }
+    public ILogStringWriter? DebugWriter { get; set; }
 
     /// <summary>
     /// Called with the built <see cref="LogState"/> before the line is written.

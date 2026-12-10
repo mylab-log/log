@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using MyLab.Log.ColorizedConsoleLogger;
 using MyLab.Log.Core;
 using MyLab.Log.Formatters.MyLab2;
+using MyLab.Log.Logging;
 
 namespace UnitTests.Formatters.MyLab2;
 

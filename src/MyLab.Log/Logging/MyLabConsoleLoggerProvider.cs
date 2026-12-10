@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace MyLab.Log.ColorizedConsoleLogger;
+namespace MyLab.Log.Logging;
 
 [ProviderAlias("MyLab")]
 class MyLabConsoleLoggerProvider

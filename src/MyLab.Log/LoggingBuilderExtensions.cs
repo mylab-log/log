@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Configuration;
-using MyLab.Log.ColorizedConsoleLogger;
+using MyLab.Log.Logging;
 
 #pragma warning disable IDE0130
 namespace Microsoft.Extensions.Logging;
