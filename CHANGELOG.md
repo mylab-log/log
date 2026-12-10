@@ -1,175 +1,208 @@
-# Changelog
+# История изменений
 
-All notable changes to this project will be documented in this file
+Все значимые изменения проекта описываются в этом файле.
 
-Log format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/).
+
+## [4.0.0] - 2026-12-10
+
+### Добавлено
+
+* fluent-журнал `IFluentLogger<T>` и метод `AddFluentLoggger`
+* `FluentLogExpression`: сообщение, идентификатор события, факты и исключение; запись выполняется методом `Write`, а `Create` возвращает `LogState`
+* `FluentScopeExpression` и `BeginScope`, которые сохраняют `LogFactCollection`
+* `AndScopedFacts` копирует текущую область действия в исключение
+* собственный `LogLevel` у факта; `None` оставляет факт при любом пороге, более подробный факт опускается
+* консольный поставщик `MyLab` на Spectre.Console, методы `ConfigureMyLabConsole` и параметры `MyLabLogOptions`
+* время в заголовке, краткое имя уровня, сегмент категории и числовой идентификатор события
+* цвет заголовка, сообщения, кратких фактов и YAML; при отключённом цвете печатается обычный текст
+* `ILogSerializable` для собственного текстового представления значения
+
+### Изменено
+
+* целевая платформа — `net10.0`; `Microsoft.Extensions.Logging` версии 11.0.0, YamlDotNet версии 18.1.0
+* `LogEntity` заменён на `LogState` и `LogStateProperties`
+* `ExceptionDto` заменён на `ExceptionDescription`
+* `ILogStringValue` заменён на `ILogSerializable`
+* метки удалены; условие хранится как факт `Condition`
+* `AddMyLabConsole` регистрирует поставщик `MyLab`, а не формат `mylab` встроенного консольного поставщика
+* порог фактов берётся из правил поставщика `MyLab` либо из правила без имени поставщика
+* факты с одинаковым именем сохраняются все
+* краткие факты остаются в строке сообщения, если их текст не длиннее 200 символов; иначе они печатаются как YAML
+* формат `DateTime` в YAML по-прежнему `yyyy-MM-ddTHH:mm:ss.fff`; `Guid` без дефисов применяется в краткой строке
+
+### Удалено
+
+* сериализация JSON и зависимость Newtonsoft.Json
+* `LogLabels`, `PredefinedLabels`, `PredefinedLogLevels` и открытые имена `PredefinedFacts`: `conditions`, `log-category`, `log-scopes` и `trace-id`
+* `FactLogScope`, `LabelLogScope` и автоматическое добавление `trace-id`, `log-scopes` и `exception-trace`
+* преобразование `JToken` в YAML
 
 ## [3.6.29] - 2024-03-11
 
-### Added
+### Добавлено
 
-* simple `YAML` serialization for `URI`
+* простая сериализация `URI` в `YAML`
 
 ## [3.6.28] - 2023-11-03
 
-### Changed
+### Изменено
 
-* switch to `.net5.0`
+* переход на `.net5.0`
 
 ## [3.5.28] - 2023-10-07
 
-### Fixed
+### Исправлено
 
-* fix scope enrichers
-* make fact and label adding safely when another one with the same key already exists
-* fix new line string for `yaml` serialization 
+* исправлены обогатители области действия
+* добавление факта и метки больше не конфликтует с уже существующим ключом
+* исправлен перевод строки при сериализации `yaml`
 
 ## [3.5.24] - 2023-02-01
 
-### Added
+### Добавлено
 
-* Passing scoped log labels with log scope (`LabelLogScope`)
-* `ExceptionTrace` in `ExceptionDto`
-* add `trace-id` label predefined name
-* auto-add `exception-trace` label when add `ExceptionDto` into `LogEntity`
-* byte array yaml-serialization as base64 string
+* передача меток журнала через область действия (`LabelLogScope`)
+* `ExceptionTrace` в `ExceptionDto`
+* предопределённое имя метки `trace-id`
+* автоматическое добавление метки `exception-trace` при помещении `ExceptionDto` в `LogEntity`
+* сериализация массива байтов в `yaml` строкой Base64
 
-### Changed
+### Изменено
 
-* fact `trace_id` predefined name is obsolete
-* change predefined log level label name `log_level` -> `log-level`
-* trace id log enricher adds value into label instead fats 
+* предопределённое имя факта `trace_id` объявлено устаревшим
+* предопределённое имя метки уровня изменено с `log_level` на `log-level`
+* обогатитель идентификатора трассировки записывает значение в метку, а не в факт
 
-### Fixed
+### Исправлено
 
-* empty dictionary log-fact yaml-serialization bug
+* ошибка сериализации пустого словаря в `yaml`
 
 ## [3.4.21] - 2023-01-19
 
-### Added
+### Добавлено
 
-* Exception Data dictionary as a log fact
+* словарь `Data` исключения записывается как факт журнала
 
 ## [3.4.20] - 2023-01-13
 
-### Added
+### Добавлено
 
-* Add all scopes into fact `log-scopes` when `ConsoleFormatterOptions.IncludeScopes` is set to `true`
-* Passing scoped log facts with log scope (`FactLogScope`)
-* `yaml` serialization support for `ReadonlyMemory<byte>`
+* все области действия попадают в факт `log-scopes`, если `ConsoleFormatterOptions.IncludeScopes` равен `true`
+* передача фактов журнала через область действия (`FactLogScope`)
+* сериализация `ReadonlyMemory<byte>` в `yaml`
 
-### Changed
+### Изменено
 
-* Make logging exception dump more compact
+* дамп исключения в журнале стал компактнее
 
-### Fixed
+### Исправлено
 
-* `NullReferenceException` possibility when `yaml` parsing
+* возможность `NullReferenceException` при разборе `yaml`
 
-### Removed
+### Удалено
 
-* Adding `RequestId` fact from scope when `HTTP` request 
+* добавление факта `RequestId` из области действия HTTP-запроса
 
 ## [3.3.14] - 2022-06-15
 
-### Added
+### Добавлено
 
-* Support right serialization for `JToken` fact values 
+* корректная сериализация значений фактов типа `JToken`
 
-### Fixed
+### Исправлено
 
-* Exception `StackTrace` serialization without double new lines
+* сериализация `StackTrace` исключения без удвоенных переводов строки
 
 ## [3.3.12] - 2022-02-10
 
-### Changed
+### Изменено
 
-* Search `req-id` and `trace-id` in both `ActionLogScope` and `HostingLogScope` to support .NET5 case
+* поиск `req-id` и `trace-id` выполняется и в `ActionLogScope`, и в `HostingLogScope`, чтобы поддержать сценарий .NET 5
 
 ## [3.3.10] - 2021-12-17
 
-### Changed
+### Изменено
 
-* The `console log formatter` now adds `req-id` and `trace-id` instead all log scopes 
+* консольный форматтер добавляет `req-id` и `trace-id` вместо всех областей действия
 
 ## [3.2.10] - 2021-11-19
 
-### Added
+### Добавлено
 
-* `MyLab` console log formatter 
+* консольный форматтер `MyLab`
 
 ## [3.1.9] - 2021-09-29
 
-### Changed
+### Изменено
 
-* Short serialization of `System.Reflection.*` classes	
+* краткая сериализация типов `System.Reflection.*`
 
 ## [3.1.8] - 2021-08-29
 
-### Fixed
+### Исправлено
 
-* Fix serialization when one of fact value property throw an exception: null in `json`, text in`yaml`.
+* сериализация, когда свойство значения факта создаёт исключение: `null` в `json` и текст в `yaml`
 
 ## [3.1.7] - 2021-08-19
 
-### Fixed
+### Исправлено
 
-* Bug with null value fact
-* Bug with empty string value fact
-* Bug with exception labels with the same names
-* Bug with exception facts with the same names
+* ошибка факта со значением `null`
+* ошибка факта с пустой строкой
+* ошибка меток исключения с одинаковыми именами
+* ошибка фактов исключения с одинаковыми именами
 
-### Removed
+### Удалено
 
-* Writing not default types in `yaml` serialization
+* запись типов, отличных от стандартных, при сериализации `yaml`
 
 ## [3.1.5] - 2021-06-28
 
-### Added
+### Добавлено
 
-* Support handling logging errors
+* обработка ошибок журналирования
 
 ## [3.1.3] - 2021-06-28
 
-### Added
+### Добавлено
 
-* Extensions for `Exception`
+* методы расширения для `Exception`
 
 ## [3.0.3] - 2021-02-25
 
-### Added
+### Добавлено
 
-* Support implicit conversion `NULL-Exception` -> `NULL-ExceptionDto`
+* неявное преобразование `NULL-Exception` в `NULL-ExceptionDto`
 
-### Changed
+### Изменено
 
-* `PredefinedFacts` -> `PredefinedLabels`
+* `PredefinedFacts` переименован в `PredefinedLabels`
 
-### Fixed 
+### Исправлено
 
-* Fix wrong `yaml` format in readme
+* неверный формат `yaml` в файле readme
 
 ## [3.0.1] - 2021-02-22
 
-### Changed
+### Изменено
 
-* Support implicit conversion `NULL-Exception` -> `NULL-ExceptionDto`
+* неявное преобразование `NULL-Exception` в `NULL-ExceptionDto`
 
 ## [3.0.0] - 2021-02-22
 
-### Added
+### Добавлено
 
-- This changelog
-- Readme
+* этот журнал изменений
+* файл readme
 
-### Changed
+### Изменено
 
-* Remove actually unnecessary log properties: `Id`, `EventId`
-* Support built-in `yaml` serialization
-* Support built-in `json` serialization  
-* Rename log-attributes to facts
-* Remake markers to labels
-* Default formatter log representation form is `yaml`   
-* Change exception around log functional
-* Renaming `MyLab.Logging` -> `MyLab.Log`
-
+* удалены лишние свойства записи: `Id` и `EventId`
+* встроенная сериализация `yaml`
+* встроенная сериализация `json`
+* атрибуты журнала переименованы в факты
+* маркеры переделаны в метки
+* представление по умолчанию в форматтере — `yaml`
+* изменена работа с исключением вокруг записи журнала
+* `MyLab.Logging` переименован в `MyLab.Log`
