@@ -20,7 +20,7 @@
 
 ### Изменено
 
-* целевая платформа — `net10.0`; `Microsoft.Extensions.Logging` версии 11.0.0, YamlDotNet версии 18.1.0
+* целевая платформа — `net10.0`; `Microsoft.Extensions.Logging` версии 11.0.0, `YamlDotNet` версии 18.1.0
 * `LogEntity` заменён на `LogState` и `LogStateProperties`
 * `ExceptionDto` заменён на `ExceptionDescription`
 * `ILogStringValue` заменён на `ILogSerializable`
